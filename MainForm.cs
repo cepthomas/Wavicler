@@ -13,8 +13,6 @@ using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfUis;
 using Ephemera.AudioLib;
 
-// TODO1 bug timeline and editor don't line up.
-
 
 namespace Wavicler
 {
@@ -101,7 +99,7 @@ namespace Wavicler
 
             // FilTree settings. Collections are ref-bound and don't need updating.
             ftree.RootDirs = _settings.RootDirs;
-            ftree.FilterExts = AudioLibDefs.AUDIO_FILE_TYPES.SplitByTokens("|;*");
+            ftree.FilterExts = AudioLibConfig.AudioFileTypes.SplitByTokens("|;*");
             ftree.IgnoreDirs = _settings.IgnoreDirs;
             //TODO this doesn't update in the ftree UI ftree.RecentFiles = _settings.RecentFiles;
             InitTree();
@@ -383,8 +381,10 @@ namespace Wavicler
         bool OpenFile(string fn)
         {
             bool ok = true;
+            const string RESAMPLE_FILE = "resampled_file_delete_me_2.wav";
 
             UpdateState(AppState.Stop);
+            File.Delete(RESAMPLE_FILE);
 
             try
             {
@@ -397,19 +397,20 @@ namespace Wavicler
                 var ext = Path.GetExtension(fn).ToLower();
                 var baseFn = Path.GetFileName(fn);
 
-                if (!AudioLibDefs.AUDIO_FILE_TYPES.Contains(ext))
+                if (!AudioLibConfig.AudioFileTypes.Contains(ext))
                 {
                     throw new InvalidOperationException($"Invalid file type.");
                 }
 
                 // Valid file name.
                 _logger.Info($"Opening file: {fn}");
-                using var reader = new ResamplingAudioFileReader(fn, AudioLibDefs.SAMPLE_RATE);
-//              using var reader = new AudioFileReader(fn);
+                using var afr = AudioUtils.CreateFileReader(fn);
+                Length = _afr.TotalTime;
+
                 // Create a tab page or select if it already exists.
                 var coerce = StereoCoercion.None;
 
-                if (reader.WaveFormat.Channels == 2) //TODO1 maybe better to have two views?
+                if (afr.WaveFormat.Channels == 2) // TODO1 maybe better to have two views?
                 {
                     if (!_settings.AutoConvert)
                     {
@@ -557,7 +558,7 @@ namespace Wavicler
             {
                 using SaveFileDialog saveDlg = new()
                 {
-                    Filter = $"Audio Files|{AudioLibDefs.AUDIO_FILE_TYPES}",
+                    Filter = $"Audio Files|{AudioLibConfig.AudioFileTypes}",
                     Title = "Save as file"
                 };
 
@@ -670,7 +671,7 @@ namespace Wavicler
             cled.UpdateSettings(_settings);
             cled.ServiceRequest += ClipEditor_ServiceRequest;
             _waveOutSwapper.SetInput(cled.SampleProvider);
-            statusInfo.Text = cled.SampleProvider.GetInfo();
+            statusInfo.Text = cled.SampleProvider.ToString();
 
             TabPage page = new() { Text = tabName };
             page.Controls.Add(cled);
@@ -691,7 +692,7 @@ namespace Wavicler
             if (cled is not null)
             {
                 _waveOutSwapper.SetInput(cled.SampleProvider);
-                statusInfo.Text = cled.SampleProvider.GetInfo();
+                statusInfo.Text = cled.SampleProvider.ToString();
             }
             else
             {
@@ -828,55 +829,7 @@ namespace Wavicler
         }
         #endregion
 
-        //#region Utilities  TODO1 what to do with these?
-        ///// <summary>
-        ///// 
-        ///// </summary>
-        //void Resample()
-        //{
-        //    var fn = GetUserFileName(true);
-        //    if (fn != "")
-        //    {
-        //        var ok = AudioUtils.Convert(Conversion.Resample, fn);
-        //        if (!ok)
-        //        {
-        //            _logger.Warn($"{fn} is already 44.1k");
-        //        }
-        //    }
-        //}
-
-        ///// <summary>
-        ///// 
-        ///// </summary>
-        //void SplitStereo()
-        //{
-        //    var fn = GetUserFileName(false);
-        //    if (fn != "")
-        //    {
-        //        var ok = AudioUtils.Convert(Conversion.SplitStereo, fn);
-        //        if (!ok)
-        //        {
-        //            _logger.Warn($"{fn} is a mono file");
-        //        }
-        //    }
-        //}
-
-        ///// <summary>
-        ///// 
-        ///// </summary>
-        //void ToMono()
-        //{
-        //    var fn = GetUserFileName(false);
-        //    if (fn != "")
-        //    {
-        //        var ok = AudioUtils.Convert(Conversion.ToMonoWav, fn);
-        //        if (!ok)
-        //        {
-        //            _logger.Warn($"{fn} is already 44.1k");
-        //        }
-        //    }
-        //}
-
+        #region Helpers
         /// <summary>
         /// Utility to get filename from the user.
         /// </summary>
@@ -896,7 +849,7 @@ namespace Wavicler
             else
             {
                 // Output is only wav.
-                openDlg.Filter = $"Audio Files|{AudioLibDefs.AUDIO_FILE_TYPES}";
+                openDlg.Filter = $"Audio Files|{AudioLibConfig.AudioFileTypes}";
                 openDlg.Title = "Select an audio file";
             }
 
@@ -907,9 +860,7 @@ namespace Wavicler
 
             return fn;
         }
-        //#endregion
 
-        #region Helpers
         /// <summary>
         /// Helper function.
         /// </summary>
