@@ -28,7 +28,7 @@ namespace Wavicler
         public string FileName { get; private set; } = "";
 
         /// <summary>Selection mode.</summary>
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public WaveSelectionMode SelectionMode { set { wvData.SelectionMode = value; timeBar.SelectionMode = value; } }
         #endregion
 

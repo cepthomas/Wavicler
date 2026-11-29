@@ -28,21 +28,21 @@ namespace Wavicler
         public Color WaveColor { get; set; } = Color.ForestGreen;
 
 
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         [DisplayName("Grid Color")]
         [Description("Pick what you like.")]
         [Browsable(true)]
         [JsonConverter(typeof(JsonColorConverter))]
         public Color GridColor { get; set; } = Color.LightGray;
 
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         [DisplayName("Marker Color")]
         [Description("Pick what you like.")]
         [Browsable(true)]
         [JsonConverter(typeof(JsonColorConverter))]
         public Color MarkColor { get; set; } = Color.Red;
 
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         [DisplayName("Text Color")]
         [Description("Pick what you like.")]
         [Browsable(true)]
