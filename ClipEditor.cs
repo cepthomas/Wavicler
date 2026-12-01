@@ -15,14 +15,11 @@ namespace Wavicler
         #region Fields
 
         #endregion
-        
-        #region Backing fields
-        readonly ClipSampleProvider _prov = new(Array.Empty<float>());
-        #endregion
 
         #region Properties
         /// <summary>The bound input sample provider.</summary>
         public ClipSampleProvider SampleProvider { get { return _prov; } }
+        ClipSampleProvider _prov;// = new(Array.Empty<float>());
 
         /// <summary>Current file.</summary>
         public string FileName { get; private set; } = "";
@@ -137,22 +134,22 @@ namespace Wavicler
         /// <param name="e"></param>
         void ProcessViewerStateChange(object? sender, WaveViewer.StateChangeEventArgs e)
         {
-            switch (e.Which)
+            switch (e.What)
             {
-                case WaveViewer.UiChange.Gain:
+                case WaveViewer.WhatChange.Gain:
                     SampleProvider.Gain = wvData.Gain;
                     break;
 
-                case WaveViewer.UiChange.SelStart:
+                case WaveViewer.WhatChange.SelStart:
                     SampleProvider.SelStart = wvData.SelStart;
                     SampleProvider.Rewind();
                     break;
 
-                case WaveViewer.UiChange.SelLength:
+                case WaveViewer.WhatChange.SelLength:
                     SampleProvider.SelLength = wvData.SelLength;
                     break;
 
-                case WaveViewer.UiChange.Marker:
+                case WaveViewer.WhatChange.Marker:
                     //timeBar.SelLength = wv1.SelLength;
                     break;
 

@@ -405,7 +405,7 @@ namespace Wavicler
                 // Valid file name.
                 _logger.Info($"Opening file: {fn}");
                 using var afr = AudioUtils.CreateFileReader(fn);
-                Length = _afr.TotalTime;
+                //Length = _afr.TotalTime;
 
                 // Create a tab page or select if it already exists.
                 var coerce = StereoCoercion.None;
