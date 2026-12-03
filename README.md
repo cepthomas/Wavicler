@@ -1,5 +1,5 @@
 
-# Wavicler  TODO1 update
+# Wavicler  TODO1 update all
 
 Tool for manipulating and slicing audio waves. The general idea is to use it to
 chop up pieces of audio into chunks that can be used in a music production DAW. The
@@ -23,11 +23,11 @@ Caveats:
 
 ## Selection
 - Time mode:
-  - Select two times using ?? resolution.
+  - Select two times using ????????????? resolution.
   - Shows number of samples and time in UI.
 
 - Sample mode:
-  - Select two samples using ?? resolution.
+  - Select two samples using ????????????? resolution.
   - Shows number of samples and time in UI.
 
 - Beat mode:

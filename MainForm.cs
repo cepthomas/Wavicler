@@ -38,8 +38,6 @@ namespace Wavicler
         const string DIRTY_FILE_IND = "*";
         #endregion
 
-
-
         #region Types
         /// <summary>What are we doing.</summary>
         public enum AppState { Stop, Play, Rewind, Complete, Dead }

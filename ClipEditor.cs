@@ -104,8 +104,8 @@ namespace Wavicler
         /// </summary>
         public void Rewind()
         {
-            SampleProvider.SampleIndex = SampleProvider.SelStart;
-            timeBar.Current = SampleProvider.SelStart;
+            SampleProvider.SampleIndex = SampleProvider.Selection.Start;
+            timeBar.Current = SampleProvider.Selection.Start;
         }
 
         /// <summary>
@@ -141,12 +141,12 @@ namespace Wavicler
                     break;
 
                 case WaveViewer.WhatChange.SelStart:
-                    SampleProvider.SelStart = wvData.SelStart;
+                    SampleProvider.Selection = wvData.Selection;
                     SampleProvider.Rewind();
                     break;
 
                 case WaveViewer.WhatChange.SelLength:
-                    SampleProvider.SelLength = wvData.SelLength;
+                    SampleProvider.Selection = wvData.Selection;
                     break;
 
                 case WaveViewer.WhatChange.Marker:

@@ -131,7 +131,6 @@ namespace Wavicler
         #endregion
         
         private WaveViewer wvData;
-//        private System.Windows.Forms.ContextMenuStrip contextMenu;
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.ToolStrip toolStrip;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
