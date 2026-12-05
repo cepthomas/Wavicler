@@ -93,7 +93,7 @@ namespace Wavicler
         [Description("What's the hurry?")]
         [Browsable(true)]
         [Editor(typeof(LatencyTypeEditor), typeof(UITypeEditor))]
-        public string Latency { get; set; } = "200";
+        public int Latency { get; set; } = 200;
         #endregion
 
         #region Persisted Non-editable Persisted Properties

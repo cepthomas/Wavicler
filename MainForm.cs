@@ -75,7 +75,7 @@ namespace Wavicler
             KeyPreview = true; // for routing kbd strokes through OnKeyDown first.
 
             // Create output.
-            _player = new(_settings.WavOutDevice, int.Parse(_settings.Latency), _waveOutSwapper);
+            _player = new(_settings.WavOutDevice, _settings.Latency, _waveOutSwapper);
             _player.PlaybackStopped += Player_PlaybackStopped;
 
             // Other UI items.
