@@ -19,7 +19,7 @@ namespace Wavicler
         #region Properties
         /// <summary>The bound input sample provider.</summary>
         public ClipSampleProvider SampleProvider { get { return _prov; } }
-        ClipSampleProvider _prov;// = new(Array.Empty<float>());
+        ClipSampleProvider _prov;
 
         /// <summary>Current file.</summary>
         public string FileName { get; private set; } = "";
@@ -79,7 +79,7 @@ namespace Wavicler
             // Progress bar.
             timeBar.Length = _prov.SamplesPerChannel;
             timeBar.Current = 0;
-            timeBar.CurrentChanged += (_, __) => { _prov.SampleIndex = timeBar.Current; };
+            timeBar.CurrentChanged += (_, __) => { _prov.SampleIndex = timeBar.Current; }; // TODO1 misaligned like lib tester
         }
 
         /// <summary>

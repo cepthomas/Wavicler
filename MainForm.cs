@@ -9,6 +9,7 @@ using System.Diagnostics;
 using System.Reflection;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
+using NAudio.CoreAudioApi;
 using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfUis;
 using Ephemera.AudioLib;
@@ -22,11 +23,17 @@ namespace Wavicler
         /// <summary>My logger.</summary>
         readonly Logger _logger = LogManager.CreateLogger("Main");
 
-        /// <summary>The actual player.</summary>
-        readonly AudioPlayer _player;
+        /// <summary>Wave output play device.</summary>
+        readonly MMDevice? _dev = null;
 
-        /// <summary>Dynamically connect input providers to the player.</summary>
-        readonly SwappableSampleProvider _waveOutSwapper = new();
+        /// <summary>Wave output device.</summary>
+        readonly WasapiPlayer _player;
+
+        /// <summary>Input device for audio player.</summary>
+        readonly SwappableSampleProvider _provSwap = new(1);
+
+        ///// <summary>Wave input.</summary>
+        //AudioFileReader? _afr = null;
 
         /// <summary>Where we be.</summary>
         AppState _currentState = AppState.Stop;
@@ -41,6 +48,7 @@ namespace Wavicler
         #region Types
         /// <summary>What are we doing.</summary>
         public enum AppState { Stop, Play, Rewind, Complete, Dead }
+        //public enum RunState { Stopped, Playing, Paused, Complete, Error }
         #endregion
 
         #region Lifecycle
@@ -74,13 +82,40 @@ namespace Wavicler
             Size = new Size(_settings.FormGeometry.Width, _settings.FormGeometry.Height);
             KeyPreview = true; // for routing kbd strokes through OnKeyDown first.
 
-            // Create output.
-            _player = new(_settings.WavOutDevice, _settings.Latency, _waveOutSwapper);
-            _player.PlaybackStopped += Player_PlaybackStopped;
-
-            // Other UI items.
+            // Global UI stuff.
             ToolStrip.Renderer = new ToolStripCheckBoxRenderer() { SelectedColor = _settings.DrawColor };
+            statusInfo.Text = "";
+            Text = $"Wavicler {MiscUtils.GetVersionString()}";
 
+            // Create output.
+            try
+            {
+                _dev = AudioUtils.OpenDevice(_settings.WavOutDevice);
+
+                // Good to go. Init wasapi. https://naudio.github.io/NAudio/docs/WasapiPlayer.html
+                _player = new WasapiPlayerBuilder()
+                    .WithDevice(_dev)               // default: system default render device
+                    .WithLatency(_settings.Latency) // default: 200ms
+                    .WithRawMode()                  // bypass system audio enhancements
+                    .Build();
+
+                //.WithExclusiveMode()          // default: shared mode
+                //.WithEventSync()              // default: event sync (vs WithPollingSync)
+                //.WithLowLatency()             // try IAudioClient3 shared-mode low latency
+                //.WithMmcssThreadPriority("Pro Audio")
+                //.WithCategory(AudioStreamCategory.Media)
+
+                _player.Volume = (float)_settings.Volume;
+                _player.PlaybackStopped += Player_PlaybackStopped;
+            }
+            catch (Exception)
+            {
+                MessageBox.Show($"Invalid audio output device: {_settings.WavOutDevice}");
+                EditSettings();
+                Environment.Exit(1);
+            }
+
+            // OK so configure UI.
             btnAutoplay.Checked = _settings.Autoplay;
             btnAutoplay.Click += (_, __) => _settings.Autoplay = btnAutoplay.Checked;
 
@@ -110,6 +145,8 @@ namespace Wavicler
 
             btnRewind.Click += (_, __) => UpdateState(AppState.Rewind);
             btnPlay.Click += (_, __) => UpdateState(btnPlay.Checked ? AppState.Play : AppState.Stop);
+//chkPlay.CheckedChanged += (_, __) => { if (chkPlay.Checked) _player.Play(); else _player.Pause(); }; TODO1 paused
+//btnRewind.Click += (_, __) => { _player.Rewind(); };
 
             // File handling.
             OpenMenuItem.Click += (_, __) => Open_Click();
@@ -123,18 +160,15 @@ namespace Wavicler
             // Tools.
             AboutMenuItem.Click += (_, __) => Tools.ShowReadme("Wavicler");
             SettingsMenuItem.Click += (_, __) => EditSettings();
-//ResampleMenuItem.Click += (_, __) => Resample();
-//SplitStereoMenuItem.Click += (_, __) => SplitStereo();
-//ToMonoMenuItem.Click += (_, __) => ToMono();
+            ResampleMenuItem.Click += (_, __) => Resample();
+            SplitStereoMenuItem.Click += (_, __) => SplitStereo();
+            ToMonoMenuItem.Click += (_, __) => ToMono();
 
             // Tab control.
             TabControl.TabPages.Clear();
             TabControl.MouseDoubleClick += TabControl_MouseDoubleClick;
 
             UpdateUi();
-
-            statusInfo.Text = "";
-            Text = $"Wavicler {MiscUtils.GetVersionString()}";
         }
 
         /// <summary>
@@ -146,15 +180,39 @@ namespace Wavicler
             // Initialize tree from user settings.
             InitTree();
 
-            if (!_player.Valid)
+            // Go-go-go.
+            timer.Interval = 50;
+            timer.Tick += (sender, args) =>
             {
-                var s = $"Something wrong with your audio output device:{_settings.WavOutDevice}";
-                _logger.Error(s);
-                UpdateState(AppState.Dead);
-            }
+                //int prog = 0;
+                //if (_player is not null)
+                //{
+                //    prog = (int)(_player.Current.TotalMilliseconds * progress.Maximum /
+                //     _player.Length.TotalMilliseconds);
+                //}
+                //// TODO?? file reader is ahead of the UI but shouldn't exceed 100%.
+                //if (prog <= 100) { progress.Value = prog; }
+            };
+            timer.Enabled = true;
 
             base.OnLoad(e);
         }
+
+        //TimeSpan Length { get; set; } = TimeSpan.Zero;
+
+        //// Note that this is somewhat inaccurate (esp for small values) but is
+        //// good enough for UI progress. Sample accurate progress requires fussing with
+        //// player.GetPosition() and player.OutputWaveFormat.AverageBytesPerSecond.
+        //// https://markheath.net/post/2011/5/19/naudio-and-playbackstopped-problem
+        //TimeSpan Current
+        //{
+        //    get { return _afr is null ? new() : _afr.CurrentTime; }
+        //    set { _afr?.CurrentTime = value < Length ? value : Length; }
+        //}
+
+
+
+
 
         /// <summary>
         /// Bye-bye.
@@ -181,7 +239,11 @@ namespace Wavicler
             }
 
             // My stuff here.
-            _player.Run(false);
+            _player.Stop();
+            _player.Dispose();
+//            _afr?.Dispose();
+
+            _player.Stop();
             _player.Dispose();
 
             base.Dispose(disposing);
@@ -236,8 +298,8 @@ namespace Wavicler
             void Play()
             {
                 btnPlay.Checked = true;
-                _player.Run(true);
-                if(!_player.Playing)
+                _player.Play();
+                if(_player.PlaybackState != PlaybackState.Playing)
                 {
                     _logger.Error($"Player won't run");
                     btnPlay.Checked = false;
@@ -247,7 +309,7 @@ namespace Wavicler
             void Stop()
             {
                 btnPlay.Checked = false;
-                _player.Run(false);
+                _player.Stop();
             }
 
             void Rewind()
@@ -267,9 +329,10 @@ namespace Wavicler
             UpdateState(btnPlay.Checked ? AppState.Play : AppState.Stop);
         }
 
-        /// <summary>
-        /// Usually end of file but could be error.
-        /// </summary>
+        /// Happens at:
+        ///   - end of file
+        ///   - pause() or stop()
+        ///   - playback error
         /// <param name="sender"></param>
         /// <param name="e"></param>
         void Player_PlaybackStopped(object? sender, StoppedEventArgs e)
@@ -284,6 +347,29 @@ namespace Wavicler
                 UpdateState(AppState.Complete);
             }
         }
+        //>>>>>>>>>>>>>>>>>>>>>>>>>
+        // void Player_PlaybackStopped(object? sender, StoppedEventArgs e)
+        // {
+        //     var evt = new StateChangeEventArgs();
+        //     switch (State, e.Exception)
+        //     {
+        //         case (_, not null):
+        //             State = RunState.Error;
+        //             evt.Text = e.Exception.Message;
+        //             StateChange?.Invoke(this, evt);
+        //             break;
+        //         case (RunState.Paused, null):
+        //             // don't notify
+        //             break;
+        //         case (_, null):
+        //             // _afr.Position = 0;
+        //             // notify
+        //             State = RunState.Complete;
+        //             StateChange?.Invoke(this, evt);
+        //         break;
+        //     }
+        // }
+
 
         /// <summary>
         /// Do some global key handling. Space bar is used for stop/start playing.
@@ -379,10 +465,8 @@ namespace Wavicler
         bool OpenFile(string fn)
         {
             bool ok = true;
-            const string RESAMPLE_FILE = "resampled_file_delete_me_2.wav";
 
             UpdateState(AppState.Stop);
-            File.Delete(RESAMPLE_FILE);
 
             try
             {
@@ -402,7 +486,7 @@ namespace Wavicler
 
                 // Valid file name.
                 _logger.Info($"Opening file: {fn}");
-                using var afr = AudioUtils.CreateFileReader(fn);
+                using var afr = new AudioFileReader(fn);
                 //Length = _afr.TotalTime;
 
                 // Create a tab page or select if it already exists.
@@ -410,8 +494,8 @@ namespace Wavicler
 
                 if (afr.WaveFormat.Channels == 2) // TODO1 maybe better to have two views?
                 {
-                    if (!_settings.AutoConvert)
-                    {
+                    //if (!_settings.AutoConvert)
+                    //{
                         // Ask user what to do with a stereo file.
                         ChoiceSelector selector = new();
                         selector.SetOptions(["Left", "Right", "Mono"]);
@@ -440,12 +524,12 @@ namespace Wavicler
                         };
 
                         ok = coerce != StereoCoercion.None;
-                    }
-                    else
-                    {
-                        coerce = StereoCoercion.Mono;
-                        _logger.Info($"Autoconvert {baseFn} to mono");
-                    }
+                    //}
+                    //else
+                    //{
+                    //    coerce = StereoCoercion.Mono;
+                    //    _logger.Info($"Autoconvert {baseFn} to mono");
+                    //}
                 }
                 else // mono
                 {
@@ -668,7 +752,7 @@ namespace Wavicler
             ClipEditor cled = new(prov, fn) { Dock = DockStyle.Fill, SelectionMode = _settings.SelectionMode };
             cled.UpdateSettings(_settings);
             cled.ServiceRequest += ClipEditor_ServiceRequest;
-            _waveOutSwapper.SetInput(cled.SampleProvider);
+            _provSwap.SetInput(cled.SampleProvider);
             statusInfo.Text = cled.SampleProvider.ToString();
 
             TabPage page = new() { Text = tabName };
@@ -689,12 +773,12 @@ namespace Wavicler
             var cled = ActiveClipEditor();
             if (cled is not null)
             {
-                _waveOutSwapper.SetInput(cled.SampleProvider);
+                _provSwap.SetInput(cled.SampleProvider);
                 statusInfo.Text = cled.SampleProvider.ToString();
             }
             else
             {
-                _waveOutSwapper.SetInput(null);
+                _provSwap.SetInput(null);
                 statusInfo.Text = "";
             }
         }
@@ -824,6 +908,53 @@ namespace Wavicler
         {
             _settings.FormGeometry = new Rectangle(Location.X, Location.Y, Width, Height);
             _settings.Save();
+        }
+        #endregion
+
+        #region Utilities
+        /// <summary>
+        /// 
+        /// </summary>
+        void Resample()
+        {
+            var fn = GetUserFileName(true);
+            if (fn != "")
+            {
+                if (AudioUtils.Resample(fn))
+                {
+                    _logger.Warn($"{fn} is already {AudioLibConfig.SampleRate}");
+                }
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        void SplitStereo()
+        {
+            var fn = GetUserFileName(false);
+            if (fn != "")
+            {
+                if (AudioUtils.SplitStereo(fn))
+                {
+                    _logger.Warn($"{fn} is a mono file");
+                }
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        void ToMono()
+        {
+            var fn = GetUserFileName(false);
+            if (fn != "")
+            {
+                if (!AudioUtils.ToMono(fn))
+                {
+                    _logger.Warn($"{fn} is already mono");
+                }
+            }
         }
         #endregion
 

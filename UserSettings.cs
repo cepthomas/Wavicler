@@ -49,10 +49,10 @@ namespace Wavicler
         [JsonConverter(typeof(JsonColorConverter))]
         public Color TextColor { get; set; } = Color.DimGray;
 
-        [DisplayName("Auto Convert Stereo")]
-        [Description("Automatically convert stereo files to mono otherwise ask.")]
-        [Browsable(true)]
-        public bool AutoConvert { get; set; } = false;
+        //[DisplayName("Auto Convert Stereo")]
+        //[Description("Automatically convert stereo files to mono otherwise ask.")]
+        //[Browsable(true)]
+        //public bool AutoConvert { get; set; } = false;
 
         [DisplayName("File Log Level")]
         [Description("Log level for file write.")]
