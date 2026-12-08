@@ -143,6 +143,22 @@ namespace Wavicler
             cmbSelMode.SelectedIndexChanged += CmbSelMode_SelectedIndexChanged;
             cmbSelMode.SelectedItem = _settings.SelectionMode;
 
+            // Snap.
+            cmbSnap.Items.Add(SnapType.None);
+            cmbSnap.Items.Add(SnapType.Coarse);
+            cmbSnap.Items.Add(SnapType.Fine);
+            cmbSnap.SelectedIndexChanged += (_, __) =>
+            {
+                if (cmbSnap.SelectedItem is not null)
+                {
+                    SnapType snap = (SnapType)cmbSnap.SelectedItem;
+                    //wv1.Snap = snap;
+                    //wv2.Snap = snap;
+                }
+                //wv1.Invalidate();
+            };
+            cmbSnap.SelectedItem = _settings.DefaultSnap;
+
             btnRewind.Click += (_, __) => UpdateState(AppState.Rewind);
             btnPlay.Click += (_, __) => UpdateState(btnPlay.Checked ? AppState.Play : AppState.Stop);
 //chkPlay.CheckedChanged += (_, __) => { if (chkPlay.Checked) _player.Play(); else _player.Pause(); }; TODO1 paused

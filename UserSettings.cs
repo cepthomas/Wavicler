@@ -27,22 +27,18 @@ namespace Wavicler
         [JsonConverter(typeof(JsonColorConverter))]
         public Color WaveColor { get; set; } = Color.ForestGreen;
 
-
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         [DisplayName("Grid Color")]
         [Description("Pick what you like.")]
         [Browsable(true)]
         [JsonConverter(typeof(JsonColorConverter))]
         public Color GridColor { get; set; } = Color.LightGray;
 
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         [DisplayName("Marker Color")]
         [Description("Pick what you like.")]
         [Browsable(true)]
         [JsonConverter(typeof(JsonColorConverter))]
         public Color MarkColor { get; set; } = Color.Red;
 
-        //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         [DisplayName("Text Color")]
         [Description("Pick what you like.")]
         [Browsable(true)]
@@ -109,6 +105,10 @@ namespace Wavicler
         [Browsable(false)]
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public WaveSelectionMode SelectionMode { get; set; } = WaveSelectionMode.Time;
+
+        [Browsable(false)]
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public SnapType DefaultSnap { get; set; } = SnapType.None;
 
         [Browsable(false)]
         public double BPM { get; set; } = 100.0;
