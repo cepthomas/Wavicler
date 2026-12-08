@@ -53,8 +53,8 @@
             toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             toolTip = new System.Windows.Forms.ToolTip(components);
             ftree = new Ephemera.NBagOfUis.FilTree();
-            TabControl = new System.Windows.Forms.TabControl();
-            tabPage1 = new System.Windows.Forms.TabPage();
+            //TabControl = new System.Windows.Forms.TabControl();
+            //tabPage1 = new System.Windows.Forms.TabPage();
             statusStrip = new System.Windows.Forms.StatusStrip();
             statusInfo = new System.Windows.Forms.ToolStripStatusLabel();
             tvInfo = new Ephemera.NBagOfUis.TextViewer();
@@ -64,7 +64,7 @@
             toolStripSeparator10 = new System.Windows.Forms.ToolStripSeparator();
             MenuStrip.SuspendLayout();
             ToolStrip.SuspendLayout();
-            TabControl.SuspendLayout();
+            //TabControl.SuspendLayout();
             statusStrip.SuspendLayout();
             SuspendLayout();
             // 
@@ -330,27 +330,27 @@
             ftree.TabIndex = 89;
             toolTip.SetToolTip(ftree, "File selection");
             ftree.FileSelected += Navigator_FileSelected;
-            // 
-            // TabControl
-            // 
-            TabControl.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            TabControl.Controls.Add(tabPage1);
-            TabControl.Location = new System.Drawing.Point(445, 80);
-            TabControl.Name = "TabControl";
-            TabControl.SelectedIndex = 0;
-            TabControl.Size = new System.Drawing.Size(797, 381);
-            TabControl.TabIndex = 90;
-            TabControl.SelectedIndexChanged += TabControl_SelectedIndexChanged;
-            // 
-            // tabPage1
-            // 
-            tabPage1.Location = new System.Drawing.Point(4, 29);
-            tabPage1.Name = "tabPage1";
-            tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            tabPage1.Size = new System.Drawing.Size(789, 348);
-            tabPage1.TabIndex = 0;
-            tabPage1.Text = "tabPage1";
-            tabPage1.UseVisualStyleBackColor = true;
+            //// 
+            //// TabControl
+            //// 
+            //TabControl.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            //TabControl.Controls.Add(tabPage1);
+            //TabControl.Location = new System.Drawing.Point(445, 80);
+            //TabControl.Name = "TabControl";
+            //TabControl.SelectedIndex = 0;
+            //TabControl.Size = new System.Drawing.Size(797, 381);
+            //TabControl.TabIndex = 90;
+            //TabControl.SelectedIndexChanged += TabControl_SelectedIndexChanged;
+            //// 
+            //// tabPage1
+            //// 
+            //tabPage1.Location = new System.Drawing.Point(4, 29);
+            //tabPage1.Name = "tabPage1";
+            //tabPage1.Padding = new System.Windows.Forms.Padding(3);
+            //tabPage1.Size = new System.Drawing.Size(789, 348);
+            //tabPage1.TabIndex = 0;
+            //tabPage1.Text = "tabPage1";
+            //tabPage1.UseVisualStyleBackColor = true;
             // 
             // statusStrip
             // 
@@ -404,7 +404,7 @@
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(1242, 576);
             Controls.Add(statusStrip);
-            Controls.Add(TabControl);
+            //Controls.Add(TabControl);
             Controls.Add(ToolStrip);
             Controls.Add(MenuStrip);
             Controls.Add(tvInfo);
@@ -416,7 +416,7 @@
             MenuStrip.PerformLayout();
             ToolStrip.ResumeLayout(false);
             ToolStrip.PerformLayout();
-            TabControl.ResumeLayout(false);
+            //TabControl.ResumeLayout(false);
             statusStrip.ResumeLayout(false);
             statusStrip.PerformLayout();
             ResumeLayout(false);
@@ -429,8 +429,8 @@
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.ToolStrip ToolStrip;
         private System.Windows.Forms.MenuStrip MenuStrip;
-        private System.Windows.Forms.TabControl TabControl;
-        private System.Windows.Forms.TabPage tabPage1;
+        //private System.Windows.Forms.TabControl TabControl;
+        //private System.Windows.Forms.TabPage tabPage1;
         private System.Windows.Forms.ToolStripStatusLabel statusInfo;
         private System.Windows.Forms.StatusStrip statusStrip;
 

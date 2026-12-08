@@ -41,9 +41,18 @@ namespace Wavicler
         /// <summary>The settings.</summary>
         readonly UserSettings _settings;
 
-        /// <summary>UI indicator.</summary>
-        const string DIRTY_FILE_IND = "*";
+        ///// <summary>UI indicator.</summary>
+        //const string DIRTY_FILE_IND = "*";
         #endregion
+
+
+
+
+        ClipEditor? cled = null;
+
+
+
+
 
         #region Types
         /// <summary>What are we doing.</summary>
@@ -166,10 +175,10 @@ namespace Wavicler
 
             // File handling.
             OpenMenuItem.Click += (_, __) => Open_Click();
-            SaveAsMenuItem.Click += (_, __) => SaveClipAs(ActiveClipEditor());
-            CloseMenuItem.Click += (_, __) => Close(false);
-            CloseAllMenuItem.Click += (_, __) => Close(true);
-            ExitMenuItem.Click += (_, __) => Close(true);
+            SaveAsMenuItem.Click += (_, __) => SaveClipAs(cled);// ActiveClipEditor());
+//            CloseMenuItem.Click += (_, __) => Close(false);
+//            CloseAllMenuItem.Click += (_, __) => Close(true);
+//            ExitMenuItem.Click += (_, __) => Close(true);
             MenuStrip.MenuActivate += (_, __) => UpdateUi();
             FileMenuItem.DropDownOpening += File_DropDownOpening;
 
@@ -180,9 +189,9 @@ namespace Wavicler
             SplitStereoMenuItem.Click += (_, __) => SplitStereo();
             ToMonoMenuItem.Click += (_, __) => ToMono();
 
-            // Tab control.
-            TabControl.TabPages.Clear();
-            TabControl.MouseDoubleClick += TabControl_MouseDoubleClick;
+            //// Tab control.
+            //TabControl.TabPages.Clear();
+            //TabControl.MouseDoubleClick += TabControl_MouseDoubleClick;
 
             UpdateUi();
         }
@@ -236,7 +245,7 @@ namespace Wavicler
         /// <param name="e"></param>
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            Close(true);
+//            Close(true);
             LogManager.Stop();
             UpdateState(AppState.Stop);
             SaveSettings();
@@ -330,7 +339,7 @@ namespace Wavicler
 
             void Rewind()
             {
-                var cled = ActiveClipEditor();
+                //var cled = ActiveClipEditor();
                 cled?.Rewind();
             }
         }
@@ -440,19 +449,19 @@ namespace Wavicler
             bool anyDirty = false;
             bool currentDirty = false;
 
-            var page = ActivePage();
+            //var page = ActivePage();
             //var cled = ActiveClipEditor();
 
-            if (page is not null)
-            {
-                currentDirty = page.Text.Contains(DIRTY_FILE_IND);
-            }
+            //if (page is not null)
+            //{
+            //    currentDirty = page.Text.Contains(DIRTY_FILE_IND);
+            //}
 
-            foreach (TabPage tab in TabControl.TabPages)
-            {
-                anyOpen = true;
-                anyDirty |= tab.Text.Contains(DIRTY_FILE_IND);
-            }
+            //foreach (TabPage tab in TabControl.TabPages)
+            //{
+            //    anyOpen = true;
+            //    anyDirty |= tab.Text.Contains(DIRTY_FILE_IND);
+            //}
 
             btnRewind.Enabled = anyOpen;
             btnPlay.Enabled = anyOpen;
@@ -562,27 +571,30 @@ namespace Wavicler
                         _ => "",
                     };
 
-                    // Is this already open?
-                    var tabName = baseFn + tmod;
-                    TabPage? seltab = null;
-                    foreach (TabPage tab in TabControl.TabPages)
-                    {
-                        if (tab.Text == tabName)
-                        {
-                            seltab = tab;
-                            TabControl.SelectedTab = seltab;
-                            break;
-                        }
-                    }
+                    var prov = new ClipSampleProvider(fn, coerce);
+                    cled = new(prov, fn);
 
-                    if (seltab is null) // new tab
-                    {
-                        using (new WaitCursor())
-                        {
-                            var prov = new ClipSampleProvider(fn, coerce);
-                            CreateTab(prov, tabName, fn);
-                        }
-                    }
+                    //// Is this already open?
+                    //var tabName = baseFn + tmod;
+                    //TabPage? seltab = null;
+                    //foreach (TabPage tab in TabControl.TabPages)
+                    //{
+                    //    if (tab.Text == tabName)
+                    //    {
+                    //        seltab = tab;
+                    //        TabControl.SelectedTab = seltab;
+                    //        break;
+                    //    }
+                    //}
+
+                    //if (seltab is null) // new tab
+                    //{
+                    //    using (new WaitCursor())
+                    //    {
+                    //        var prov = new ClipSampleProvider(fn, coerce);
+                    //        CreateTab(prov, tabName, fn);
+                    //    }
+                    //}
                 }
 
                 if (ok)
@@ -669,61 +681,61 @@ namespace Wavicler
             UpdateUi();
         }
 
-        /// <summary>
-        /// General closer/saver.
-        /// </summary>
-        /// <param name="all">Close all if true otherwise just the current selected.</param>
-        void Close(bool all)
-        {
-            if (all)
-            {
-                while (TabControl.TabCount > 0)
-                {
-                    CloseTab(TabControl.TabPages[0]);
-                }
-            }
-            else if (TabControl.TabCount > 0)
-            {
-                CloseTab(TabControl.SelectedTab!);
-            }
+        ///// <summary>
+        ///// General closer/saver.
+        ///// </summary>
+        ///// <param name="all">Close all if true otherwise just the current selected.</param>
+        //void Close(bool all)
+        //{
+        //    if (all)
+        //    {
+        //        while (TabControl.TabCount > 0)
+        //        {
+        //            CloseTab(TabControl.TabPages[0]);
+        //        }
+        //    }
+        //    else if (TabControl.TabCount > 0)
+        //    {
+        //        CloseTab(TabControl.SelectedTab!);
+        //    }
 
-            // Local function.
-            void CloseTab(TabPage page)
-            {
-                bool closeIt = true;
+        //    // Local function.
+        //    void CloseTab(TabPage page)
+        //    {
+        //        bool closeIt = true;
 
-                if (page.Text.Contains(DIRTY_FILE_IND))
-                {
-                    // Ask to save.
-                    var res = MessageBox.Show($"Clip {page.Text.Replace(DIRTY_FILE_IND, "")} has unsaved changes. Do you want to save it?",
-                        "Close Clip", MessageBoxButtons.YesNoCancel);
+        //        if (page.Text.Contains(DIRTY_FILE_IND))
+        //        {
+        //            // Ask to save.
+        //            var res = MessageBox.Show($"Clip {page.Text.Replace(DIRTY_FILE_IND, "")} has unsaved changes. Do you want to save it?",
+        //                "Close Clip", MessageBoxButtons.YesNoCancel);
 
-                    switch(res)
-                    {
-                        case DialogResult.Yes:
-                            SaveClipAs(ActiveClipEditor());
-                            break;
+        //            switch(res)
+        //            {
+        //                case DialogResult.Yes:
+        //                    SaveClipAs(ActiveClipEditor());
+        //                    break;
 
-                        case DialogResult.No:
-                            // Don't save file.
-                            break;
+        //                case DialogResult.No:
+        //                    // Don't save file.
+        //                    break;
 
-                        case DialogResult.Cancel:
-                            closeIt = false;
-                            break;
-                    }
-                }
+        //                case DialogResult.Cancel:
+        //                    closeIt = false;
+        //                    break;
+        //            }
+        //        }
 
-                if (closeIt)
-                {
-                    ActiveClipEditor()?.Dispose();
-                    TabControl.TabPages.Remove(page);
-                    page.Dispose();
-                }
-            }
+        //        if (closeIt)
+        //        {
+        //            ActiveClipEditor()?.Dispose();
+        //            TabControl.TabPages.Remove(page);
+        //            page.Dispose();
+        //        }
+        //    }
 
-            UpdateUi();
-        }
+        //    UpdateUi();
+        //}
         #endregion
 
         #region Navigator
@@ -763,59 +775,59 @@ namespace Wavicler
         /// <param name="prov"></param>
         /// <param name="fn"></param>
         /// <param name="tabName"></param>
-        void CreateTab(ClipSampleProvider prov, string fn, string tabName)
-        {
-            ClipEditor cled = new(prov, fn) { Dock = DockStyle.Fill, SelectionMode = _settings.SelectionMode };
-            cled.UpdateSettings(_settings);
-            cled.ServiceRequest += ClipEditor_ServiceRequest;
-            _provSwap.SetInput(cled.SampleProvider);
-            statusInfo.Text = cled.SampleProvider.ToString();
+        //void CreateTab(ClipSampleProvider prov, string fn, string tabName)
+        //{
+        //    ClipEditor cled = new(prov, fn) { Dock = DockStyle.Fill, SelectionMode = _settings.SelectionMode };
+        //    cled.UpdateSettings(_settings);
+        //    cled.ServiceRequest += ClipEditor_ServiceRequest;
+        //    _provSwap.SetInput(cled.SampleProvider);
+        //    statusInfo.Text = cled.SampleProvider.ToString();
 
-            TabPage page = new() { Text = tabName };
-            page.Controls.Add(cled);
-            TabControl.TabPages.Add(page);
-            TabControl.SelectedTab = page;
-        }
+        //    TabPage page = new() { Text = tabName };
+        //    page.Controls.Add(cled);
+        //    TabControl.TabPages.Add(page);
+        //    TabControl.SelectedTab = page;
+        //}
 
-        /// <summary>
-        /// User changes tab of interest.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        void TabControl_SelectedIndexChanged(object? sender, EventArgs e)
-        {
-            UpdateState(AppState.Stop);
+        ///// <summary>
+        ///// User changes tab of interest.
+        ///// </summary>
+        ///// <param name="sender"></param>
+        ///// <param name="e"></param>
+        //void TabControl_SelectedIndexChanged(object? sender, EventArgs e)
+        //{
+        //    UpdateState(AppState.Stop);
 
-            var cled = ActiveClipEditor();
-            if (cled is not null)
-            {
-                _provSwap.SetInput(cled.SampleProvider);
-                statusInfo.Text = cled.SampleProvider.ToString();
-            }
-            else
-            {
-                _provSwap.SetInput(null);
-                statusInfo.Text = "";
-            }
-        }
+        //    var cled = ActiveClipEditor();
+        //    if (cled is not null)
+        //    {
+        //        _provSwap.SetInput(cled.SampleProvider);
+        //        statusInfo.Text = cled.SampleProvider.ToString();
+        //    }
+        //    else
+        //    {
+        //        _provSwap.SetInput(null);
+        //        statusInfo.Text = "";
+        //    }
+        //}
 
-        /// <summary>
-        /// User wants to close this tab.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        void TabControl_MouseDoubleClick(object? sender, MouseEventArgs e)
-        {
-            for (int i = 0; i < TabControl.TabCount; ++i)
-            {
-                if (TabControl.GetTabRect(i).Contains(e.Location))
-                {
-                    // Found it.
-                    Close(false);
-                    break;
-                }
-            }
-        }
+        ///// <summary>
+        ///// User wants to close this tab.
+        ///// </summary>
+        ///// <param name="sender"></param>
+        ///// <param name="e"></param>
+        //void TabControl_MouseDoubleClick(object? sender, MouseEventArgs e)
+        //{
+        //    for (int i = 0; i < TabControl.TabCount; ++i)
+        //    {
+        //        if (TabControl.GetTabRect(i).Contains(e.Location))
+        //        {
+        //            // Found it.
+        //            Close(false);
+        //            break;
+        //        }
+        //    }
+        //}
 
         /// <summary>
         /// Determine whether the keystroke is a number.
@@ -828,27 +840,27 @@ namespace Wavicler
             e.Handled = !((c >= '0' && c <= '9') || (c == '.') || (c == '\b') || (c == '-'));
         }
 
-        /// <summary>
-        /// Clip editor wants main to do something for it.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        void ClipEditor_ServiceRequest(object? sender, ClipEditor.ServiceRequestEventArgs e)
-        {
-            var cled = sender as ClipEditor;
+        ///// <summary>
+        ///// Clip editor wants main to do something for it.
+        ///// </summary>
+        ///// <param name="sender"></param>
+        ///// <param name="e"></param>
+        //void ClipEditor_ServiceRequest(object? sender, ClipEditor.ServiceRequestEventArgs e)
+        //{
+        //    var cled = sender as ClipEditor;
 
-            switch (e.Request)
-            {
-                case ClipEditor.ServiceRequestType.Close:
-                    Close(false);
-                    break;
+        //    switch (e.Request)
+        //    {
+        //        case ClipEditor.ServiceRequestType.Close:
+        //            Close(false);
+        //            break;
 
-                case ClipEditor.ServiceRequestType.CopySelectionToNewClip:
-                    ClipSampleProvider clnew = new(cled!.SampleProvider, StereoCoercion.None);
-                    CreateTab(clnew, DIRTY_FILE_IND, DIRTY_FILE_IND);
-                    break;
-            }
-        }
+        //        case ClipEditor.ServiceRequestType.CopySelectionToNewClip:
+        //            ClipSampleProvider clnew = new(cled!.SampleProvider, StereoCoercion.None);
+        //            CreateTab(clnew, DIRTY_FILE_IND, DIRTY_FILE_IND);
+        //            break;
+        //    }
+        //}
 
         /// <summary>
         /// 
@@ -860,15 +872,17 @@ namespace Wavicler
         {
             if (cmbSelMode.SelectedItem is not null)
             {
-                _settings.SelectionMode = (WaveSelectionMode)cmbSelMode.SelectedItem;
-                foreach (TabPage tab in TabControl.TabPages)
-                {
-                    if (tab.Controls.Count > 0)
-                    {
-                        var cled = tab.Controls[0] as ClipEditor;
-                        cled!.SelectionMode = _settings.SelectionMode;
-                    }
-                }
+                cled!.SelectionMode = _settings.SelectionMode;
+
+                //_settings.SelectionMode = (WaveSelectionMode)cmbSelMode.SelectedItem;
+                //foreach (TabPage tab in TabControl.TabPages)
+                //{
+                //    if (tab.Controls.Count > 0)
+                //    {
+                //        var cled = tab.Controls[0] as ClipEditor;
+                //        cled!.SelectionMode = _settings.SelectionMode;
+                //    }
+                //}
             }
         }
         #endregion
@@ -1006,28 +1020,28 @@ namespace Wavicler
             return fn;
         }
 
-        /// <summary>
-        /// Helper function.
-        /// </summary>
-        /// <returns></returns>
-        TabPage? ActivePage()
-        {
-            TabPage? page = TabControl.TabPages.Count > 0 ? TabControl.SelectedTab : null;
-            return page;
-        }
+        ///// <summary>
+        ///// Helper function.
+        ///// </summary>
+        ///// <returns></returns>
+        //TabPage? ActivePage()
+        //{
+        //    TabPage? page = TabControl.TabPages.Count > 0 ? TabControl.SelectedTab : null;
+        //    return page;
+        //}
 
-        /// <summary>
-        /// Helper function.
-        /// </summary>
-        /// <returns></returns>
-        ClipEditor? ActiveClipEditor()
-        {
-            ClipEditor? cled = 
-                TabControl.TabPages.Count > 0 && TabControl.SelectedTab!.Controls.Count > 0 ?
-                TabControl.SelectedTab.Controls[0] as ClipEditor :
-                null;
-            return cled;
-        }
+        ///// <summary>
+        ///// Helper function.
+        ///// </summary>
+        ///// <returns></returns>
+        //ClipEditor? ActiveClipEditor()
+        //{
+        //    ClipEditor? cled = 
+        //        TabControl.TabPages.Count > 0 && TabControl.SelectedTab!.Controls.Count > 0 ?
+        //        TabControl.SelectedTab.Controls[0] as ClipEditor :
+        //        null;
+        //    return cled;
+        //}
         #endregion
     }
 }
