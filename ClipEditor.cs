@@ -77,7 +77,7 @@ namespace Wavicler
             ));
 
             // Progress bar.
-            timeBar.Length = _prov.SamplesPerChannel;
+            timeBar.Length = _prov.Length;
             timeBar.Current = 0;
             timeBar.CurrentChanged += (_, __) => { _prov.SampleIndex = timeBar.Current; }; // TODO1 misaligned like lib tester
         }

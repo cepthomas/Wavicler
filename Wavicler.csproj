@@ -15,7 +15,7 @@
         <AssemblyName>Wavicler</AssemblyName>
         <!-- <DefineConstants>DEBUG;TRACE</DefineConstants> -->
         <WarningLevel>4</WarningLevel>
-        <NoWarn>CS1591</NoWarn>
+        <NoWarn>CS1591;CA1822</NoWarn>
         <Nullable>enable</Nullable>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <SatelliteResourceLanguages>none</SatelliteResourceLanguages>
@@ -27,6 +27,15 @@
       <Compile Remove="lib\**" />
       <EmbeddedResource Remove="lib\**" />
       <None Remove="lib\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="ClipEditor.cs" />
+      <Compile Remove="ClipEditor.Designer.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Remove="ClipEditor.resx" />
     </ItemGroup>
 
     <ItemGroup>

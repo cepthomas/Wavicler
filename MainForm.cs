@@ -759,39 +759,16 @@ namespace Wavicler
         }
 
         /// <summary>
-        /// Save the page/clip to file.
+        /// Save the clip to file.
         /// </summary>
-        /// <param name="cled">Data source.</param>
         /// <param name="fn">The file to save to.</param>
         /// <returns>Status.</returns>
-        bool SaveClip(ClipEditor? cled, string fn)
+        //bool SaveClip(ClipEditor? cled, string fn)
+        bool SaveClip(string fn)
         {
             bool ok = false;
 
-            if (cled is not null)
-            {
-                try
-                {
-                    WaveFileWriter.CreateWaveFile(fn, cled.SampleProvider.ToWaveProvider());
-                }
-                catch (Exception e)
-                {
-                    _logger.Error($"Couldn't save {fn}: {e.Message}");
-                }
-            }
-
-            UpdateUi();
-
-            return ok;
-        }
-
-        /// <summary>
-        /// Save the page/clip to file.
-        /// </summary>
-        /// <param name="cled">Data source.</param>
-        void SaveClipAs(ClipEditor? cled)
-        {
-            if (cled is not null)
+            try
             {
                 using SaveFileDialog saveDlg = new()
                 {
@@ -801,11 +778,19 @@ namespace Wavicler
 
                 if (saveDlg.ShowDialog() == DialogResult.OK)
                 {
-                    SaveClip(cled, saveDlg.FileName);
+                    //SaveClip(cled, saveDlg.FileName);
                 }
+
+                // WaveFileWriter.CreateWaveFile(fn, cled.SampleProvider.ToWaveProvider());
+            }
+            catch (Exception e)
+            {
+                _logger.Error($"Couldn't save {fn}: {e.Message}");
             }
 
             UpdateUi();
+
+            return ok;
         }
 
         ///// <summary>
