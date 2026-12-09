@@ -119,8 +119,8 @@ namespace Wavicler
             wvData.MarkColor = settings.MarkColor;
             wvData.TextColor = settings.TextColor;
             timeBar.ProgressColor = settings.DrawColor;
-            wvData.SelectionMode = settings.SelectionMode;
-            timeBar.SelectionMode = settings.SelectionMode;
+            wvData.SelectionMode = settings.DefaultSelectionMode;
+            timeBar.SelectionMode = settings.DefaultSelectionMode;
             var thumb = wvData.RenderThumbnail(timeBar.Width, timeBar.Height, settings.WaveColor, SystemColors.Control, true);
             timeBar.Thumbnail = thumb;
         }

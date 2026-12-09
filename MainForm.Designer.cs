@@ -51,20 +51,19 @@
             toolStripLabel2 = new System.Windows.Forms.ToolStripLabel();
             cmbSelMode = new System.Windows.Forms.ToolStripComboBox();
             toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
+            toolStripLabel3 = new System.Windows.Forms.ToolStripLabel();
+            cmbSnap = new System.Windows.Forms.ToolStripComboBox();
+            toolStripSeparator10 = new System.Windows.Forms.ToolStripSeparator();
             toolTip = new System.Windows.Forms.ToolTip(components);
             ftree = new Ephemera.NBagOfUis.FilTree();
-            //TabControl = new System.Windows.Forms.TabControl();
-            //tabPage1 = new System.Windows.Forms.TabPage();
             statusStrip = new System.Windows.Forms.StatusStrip();
             statusInfo = new System.Windows.Forms.ToolStripStatusLabel();
             tvInfo = new Ephemera.NBagOfUis.TextViewer();
             timer = new System.Windows.Forms.Timer(components);
-            toolStripLabel3 = new System.Windows.Forms.ToolStripLabel();
-            cmbSnap = new System.Windows.Forms.ToolStripComboBox();
-            toolStripSeparator10 = new System.Windows.Forms.ToolStripSeparator();
+            timeBar = new Ephemera.AudioLib.TimeBar();
+            wvData = new Ephemera.AudioLib.WaveViewer();
             MenuStrip.SuspendLayout();
             ToolStrip.SuspendLayout();
-            //TabControl.SuspendLayout();
             statusStrip.SuspendLayout();
             SuspendLayout();
             // 
@@ -320,6 +319,22 @@
             toolStripSeparator4.Name = "toolStripSeparator4";
             toolStripSeparator4.Size = new System.Drawing.Size(6, 43);
             // 
+            // toolStripLabel3
+            // 
+            toolStripLabel3.Name = "toolStripLabel3";
+            toolStripLabel3.Size = new System.Drawing.Size(45, 40);
+            toolStripLabel3.Text = "Snap:";
+            // 
+            // cmbSnap
+            // 
+            cmbSnap.Name = "cmbSnap";
+            cmbSnap.Size = new System.Drawing.Size(80, 43);
+            // 
+            // toolStripSeparator10
+            // 
+            toolStripSeparator10.Name = "toolStripSeparator10";
+            toolStripSeparator10.Size = new System.Drawing.Size(6, 43);
+            // 
             // ftree
             // 
             ftree.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
@@ -330,27 +345,6 @@
             ftree.TabIndex = 89;
             toolTip.SetToolTip(ftree, "File selection");
             ftree.FileSelected += Navigator_FileSelected;
-            //// 
-            //// TabControl
-            //// 
-            //TabControl.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            //TabControl.Controls.Add(tabPage1);
-            //TabControl.Location = new System.Drawing.Point(445, 80);
-            //TabControl.Name = "TabControl";
-            //TabControl.SelectedIndex = 0;
-            //TabControl.Size = new System.Drawing.Size(797, 381);
-            //TabControl.TabIndex = 90;
-            //TabControl.SelectedIndexChanged += TabControl_SelectedIndexChanged;
-            //// 
-            //// tabPage1
-            //// 
-            //tabPage1.Location = new System.Drawing.Point(4, 29);
-            //tabPage1.Name = "tabPage1";
-            //tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            //tabPage1.Size = new System.Drawing.Size(789, 348);
-            //tabPage1.TabIndex = 0;
-            //tabPage1.Text = "tabPage1";
-            //tabPage1.UseVisualStyleBackColor = true;
             // 
             // statusStrip
             // 
@@ -382,29 +376,34 @@
             tvInfo.TabStop = false;
             tvInfo.WordWrap = true;
             // 
-            // toolStripLabel3
+            // timeBar
             // 
-            toolStripLabel3.Name = "toolStripLabel3";
-            toolStripLabel3.Size = new System.Drawing.Size(45, 40);
-            toolStripLabel3.Text = "Snap:";
+            timeBar.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            timeBar.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            timeBar.Location = new System.Drawing.Point(449, 80);
+            timeBar.Name = "timeBar";
+            timeBar.Size = new System.Drawing.Size(789, 49);
+            timeBar.TabIndex = 93;
+            toolTip.SetToolTip(timeBar, "Zoom zoom");
             // 
-            // cmbSnap
+            // wvData
             // 
-            cmbSnap.Name = "cmbSnap";
-            cmbSnap.Size = new System.Drawing.Size(80, 43);
-            // 
-            // toolStripSeparator10
-            // 
-            toolStripSeparator10.Name = "toolStripSeparator10";
-            toolStripSeparator10.Size = new System.Drawing.Size(6, 43);
+            wvData.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            wvData.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            wvData.Location = new System.Drawing.Point(449, 136);
+            wvData.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            wvData.Name = "wvData";
+            wvData.Size = new System.Drawing.Size(789, 323);
+            wvData.TabIndex = 94;
             // 
             // MainForm
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(1242, 576);
+            Controls.Add(wvData);
+            Controls.Add(timeBar);
             Controls.Add(statusStrip);
-            //Controls.Add(TabControl);
             Controls.Add(ToolStrip);
             Controls.Add(MenuStrip);
             Controls.Add(tvInfo);
@@ -416,7 +415,6 @@
             MenuStrip.PerformLayout();
             ToolStrip.ResumeLayout(false);
             ToolStrip.PerformLayout();
-            //TabControl.ResumeLayout(false);
             statusStrip.ResumeLayout(false);
             statusStrip.PerformLayout();
             ResumeLayout(false);
@@ -477,5 +475,7 @@
         private System.Windows.Forms.ToolStripLabel toolStripLabel3;
         private System.Windows.Forms.ToolStripComboBox cmbSnap;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator10;
+        private Ephemera.AudioLib.TimeBar timeBar;
+        private Ephemera.AudioLib.WaveViewer wvData;
     }
 }

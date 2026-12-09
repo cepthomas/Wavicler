@@ -19,6 +19,13 @@ namespace Wavicler
 {
     public partial class MainForm : Form
     {
+        #region Types
+        /// <summary>What are we doing.</summary>
+        public enum AppState { Stop, Play, Rewind, Complete, Dead }
+        //public enum RunState { Stopped, Playing, Paused, Complete, Error }
+        #endregion
+
+
         #region Fields
         /// <summary>My logger.</summary>
         readonly Logger _logger = LogManager.CreateLogger("Main");
@@ -46,19 +53,16 @@ namespace Wavicler
         #endregion
 
 
+        /// <summary>The bound input sample provider.</summary>
+        ClipSampleProvider? _prov = null;
+
+        /// <summary>Current file name, if available.</summary>
+        string? _fileName = null;
+
+        /// <summary>Clip edited.</summary>
+        bool _dirty = false;
 
 
-        ClipEditor? cled = null;
-
-
-
-
-
-        #region Types
-        /// <summary>What are we doing.</summary>
-        public enum AppState { Stop, Play, Rewind, Complete, Dead }
-        //public enum RunState { Stopped, Playing, Paused, Complete, Error }
-        #endregion
 
         #region Lifecycle
         public MainForm()
@@ -150,7 +154,7 @@ namespace Wavicler
             cmbSelMode.Items.Add(WaveSelectionMode.Bar);
             cmbSelMode.Items.Add(WaveSelectionMode.Sample);
             cmbSelMode.SelectedIndexChanged += CmbSelMode_SelectedIndexChanged;
-            cmbSelMode.SelectedItem = _settings.SelectionMode;
+            cmbSelMode.SelectedItem = _settings.DefaultSelectionMode;
 
             // Snap.
             cmbSnap.Items.Add(SnapType.None);
@@ -161,24 +165,23 @@ namespace Wavicler
                 if (cmbSnap.SelectedItem is not null)
                 {
                     SnapType snap = (SnapType)cmbSnap.SelectedItem;
-                    //wv1.Snap = snap;
-                    //wv2.Snap = snap;
+                    wvData.Snap = snap;
                 }
-                //wv1.Invalidate();
+                wvData.Invalidate();
             };
             cmbSnap.SelectedItem = _settings.DefaultSnap;
 
             btnRewind.Click += (_, __) => UpdateState(AppState.Rewind);
-            btnPlay.Click += (_, __) => UpdateState(btnPlay.Checked ? AppState.Play : AppState.Stop);
-//chkPlay.CheckedChanged += (_, __) => { if (chkPlay.Checked) _player.Play(); else _player.Pause(); }; TODO1 paused
-//btnRewind.Click += (_, __) => { _player.Rewind(); };
+            btnPlay.Click += (_, __) => UpdateState(btnPlay.Checked ? AppState.Play : AppState.Stop); // TODO1 Pause()
+//>            chkPlay.CheckedChanged += (_, __) => { if (chkPlay.Checked) _player.Play(); else _player.Pause(); };
+//>            btnRewind.Click += (_, __) => { _player.Rewind(); };
 
             // File handling.
             OpenMenuItem.Click += (_, __) => Open_Click();
-            SaveAsMenuItem.Click += (_, __) => SaveClipAs(cled);// ActiveClipEditor());
-//            CloseMenuItem.Click += (_, __) => Close(false);
-//            CloseAllMenuItem.Click += (_, __) => Close(true);
-//            ExitMenuItem.Click += (_, __) => Close(true);
+            //SaveAsMenuItem.Click += (_, __) => SaveClipAs(cled);// ActiveClipEditor());
+            //CloseMenuItem.Click += (_, __) => Close(false);
+            //CloseAllMenuItem.Click += (_, __) => Close(true);
+            //ExitMenuItem.Click += (_, __) => Close(true);
             MenuStrip.MenuActivate += (_, __) => UpdateUi();
             FileMenuItem.DropDownOpening += File_DropDownOpening;
 
@@ -193,8 +196,97 @@ namespace Wavicler
             //TabControl.TabPages.Clear();
             //TabControl.MouseDoubleClick += TabControl_MouseDoubleClick;
 
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+
+
+            // Viewer events.
+            wvData.StateChange += ProcessViewerStateChange;
+
+            // Add some stuff to viewer context menu.
+            //wvData.ExtraMenuItems.Add(new ToolStripSeparator());
+            //wvData.ExtraMenuItems.Add(new ToolStripMenuItem(
+            //    "Copy To New Clip",
+            //    null,
+            //    (_, __) =>
+            //    {
+            //        //            ClipSampleProvider clnew = new(cled!.SampleProvider, StereoCoercion.None);
+            //        //            CreateTab(clnew, DIRTY_FILE_IND, DIRTY_FILE_IND);
+
+            //        ServiceRequest?.Invoke(this, new() { Request = ServiceRequestType.CopySelectionToNewClip });
+            //    }
+            //));
+            //wvData.ExtraMenuItems.Add(new ToolStripMenuItem(
+            //    "Close",
+            //    null,
+            //    (_, __) => { ServiceRequest?.Invoke(this, new() { Request = ServiceRequestType.Close }); }
+            //));
+
+            // Progress bar.
+            timeBar.CurrentChanged += (_, __) => { _prov?.SampleIndex = timeBar.Current; }; // TODO1 misaligned like lib tester
+
+
+            wvData.WaveColor = _settings.WaveColor;
+            wvData.GridColor = _settings.GridColor;
+            wvData.MarkColor = _settings.MarkColor;
+            wvData.TextColor = _settings.TextColor;
+            timeBar.ProgressColor = _settings.DrawColor;
+            wvData.SelectionMode = _settings.DefaultSelectionMode;
+            timeBar.SelectionMode = _settings.DefaultSelectionMode;
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+
+
             UpdateUi();
         }
+
+
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+        //public void Rewind()
+        //{
+        //    _prov.Rewind();
+        //    timeBar.Current = _prov.Selection.Start;
+        //}
+
+        /// Process viewer UI changes. Update the bound sample provider.
+        void ProcessViewerStateChange(object? sender, WaveViewer.StateChangeEventArgs e)
+        {
+            switch (e.What)
+            {
+                case WaveViewer.WhatChange.Gain:
+                    _prov?.Gain = wvData.Gain;
+                    break;
+
+                case WaveViewer.WhatChange.SelStart:
+                    _prov?.Selection = wvData.Selection;
+                    _prov?.Rewind();
+                    break;
+
+                case WaveViewer.WhatChange.SelLength:
+                    _prov?.Selection = wvData.Selection;
+                    break;
+
+                case WaveViewer.WhatChange.Marker:
+                    //timeBar.SelLength = wv1.SelLength;
+                    break;
+
+                default:
+                    break;
+            }
+        }
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
 
         /// <summary>
         /// Form is legal now. Init things that want to log.
@@ -207,37 +299,34 @@ namespace Wavicler
 
             // Go-go-go.
             timer.Interval = 50;
+            
+            //timer.Tick += (_, __) => { timeBar.Current = _prov.SampleIndex; };
+
             timer.Tick += (sender, args) =>
             {
                 //int prog = 0;
-                //if (_player is not null)
-                //{
-                //    prog = (int)(_player.Current.TotalMilliseconds * progress.Maximum /
-                //     _player.Length.TotalMilliseconds);
-                //}
-                //// TODO?? file reader is ahead of the UI but shouldn't exceed 100%.
+                if (_prov is not null)
+                {
+                    timeBar.Current = _prov.SampleIndex;
+                    //prog = (int)(_player.Current.TotalMilliseconds * progress.Maximum / _player.Length.TotalMilliseconds);
+                }
+                // TODO2?? file reader is ahead of the UI but shouldn't exceed 100%.
                 //if (prog <= 100) { progress.Value = prog; }
             };
+            //TimeSpan Length { get; set; } = TimeSpan.Zero;
+            //
+            //// Note that this is somewhat inaccurate...
+            //TimeSpan Current
+            //{
+            //    get { return _afr is null ? new() : _afr.CurrentTime; }
+            //    set { _afr?.CurrentTime = value < Length ? value : Length; }
+            //}
+
             timer.Enabled = true;
+
 
             base.OnLoad(e);
         }
-
-        //TimeSpan Length { get; set; } = TimeSpan.Zero;
-
-        //// Note that this is somewhat inaccurate (esp for small values) but is
-        //// good enough for UI progress. Sample accurate progress requires fussing with
-        //// player.GetPosition() and player.OutputWaveFormat.AverageBytesPerSecond.
-        //// https://markheath.net/post/2011/5/19/naudio-and-playbackstopped-problem
-        //TimeSpan Current
-        //{
-        //    get { return _afr is null ? new() : _afr.CurrentTime; }
-        //    set { _afr?.CurrentTime = value < Length ? value : Length; }
-        //}
-
-
-
-
 
         /// <summary>
         /// Bye-bye.
@@ -245,7 +334,7 @@ namespace Wavicler
         /// <param name="e"></param>
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-//            Close(true);
+//>            Close(true);
             LogManager.Stop();
             UpdateState(AppState.Stop);
             SaveSettings();
@@ -266,10 +355,12 @@ namespace Wavicler
             // My stuff here.
             _player.Stop();
             _player.Dispose();
-//            _afr?.Dispose();
+//>            _afr?.Dispose();
 
             _player.Stop();
             _player.Dispose();
+
+            wvData.Dispose();
 
             base.Dispose(disposing);
         }
@@ -340,7 +431,7 @@ namespace Wavicler
             void Rewind()
             {
                 //var cled = ActiveClipEditor();
-                cled?.Rewind();
+                _prov?.Rewind();
             }
         }
 
@@ -372,7 +463,7 @@ namespace Wavicler
                 UpdateState(AppState.Complete);
             }
         }
-        //>>>>>>>>>>>>>>>>>>>>>>>>>
+        // from ClipPlayer >>>>>>>>>>>>>>>>>>>>>>>>>
         // void Player_PlaybackStopped(object? sender, StoppedEventArgs e)
         // {
         //     var evt = new StateChangeEventArgs();
@@ -445,9 +536,9 @@ namespace Wavicler
         /// </summary>
         void UpdateUi()
         {
-            bool anyOpen = false;
-            bool anyDirty = false;
-            bool currentDirty = false;
+            //bool anyOpen = false;
+            //bool anyDirty = false;
+            //bool currentDirty = false;
 
             //var page = ActivePage();
             //var cled = ActiveClipEditor();
@@ -463,23 +554,25 @@ namespace Wavicler
             //    anyDirty |= tab.Text.Contains(DIRTY_FILE_IND);
             //}
 
-            btnRewind.Enabled = anyOpen;
-            btnPlay.Enabled = anyOpen;
+            btnRewind.Enabled = _prov is not null;
+            btnPlay.Enabled = _prov is not null;
 
             OpenMenuItem.Enabled = true;
-            SaveAsMenuItem.Enabled = currentDirty;
-            CloseMenuItem.Enabled = anyOpen;
-            CloseAllMenuItem.Enabled = anyOpen;
+//>            SaveAsMenuItem.Enabled = currentDirty;
+//>            CloseMenuItem.Enabled = anyOpen;
+//>            CloseAllMenuItem.Enabled = anyOpen;
             ExitMenuItem.Enabled = true;
 
             AboutMenuItem.Enabled = true;
             SettingsMenuItem.Enabled = true;
 
-            ResampleMenuItem.Enabled = false; //true;
-            SplitStereoMenuItem.Enabled = false; //true;
-            ToMonoMenuItem.Enabled = false; //true;
+            ResampleMenuItem.Enabled = true;
+            SplitStereoMenuItem.Enabled = true;
+            ToMonoMenuItem.Enabled = true;
         }
         #endregion
+
+
 
         #region File I/O
         /// <summary>
@@ -490,6 +583,9 @@ namespace Wavicler
         bool OpenFile(string fn)
         {
             bool ok = true;
+
+            // Is it me?
+            if (fn == _fileName) return true;
 
             UpdateState(AppState.Stop);
 
@@ -512,43 +608,74 @@ namespace Wavicler
                 // Valid file name.
                 _logger.Info($"Opening file: {fn}");
                 using var afr = new AudioFileReader(fn);
+
+
                 //Length = _afr.TotalTime;
 
                 // Create a tab page or select if it already exists.
-                var coerce = StereoCoercion.None;
+                //var coerce = StereoCoercion.None;
 
-                if (afr.WaveFormat.Channels == 2) // TODO1 maybe better to have two views?
+                if (afr.WaveFormat.Channels != 1)
                 {
-                    //if (!_settings.AutoConvert)
+                    if (_settings.AutoConvert)
+                    {
+                        var prov = new ClipSampleProvider(fn, StereoCoercion.Mono);
+
+                        ///// If we got here - loaded ok. /////
+                        _prov = prov;
+                        // Hook up provider and UI.
+                        wvData.Init(_prov);
+                        timeBar.Length = _prov.Length;
+                        timeBar.Current = 0;
+
+                        var thumb = wvData.RenderThumbnail(timeBar.Width, timeBar.Height, _settings.WaveColor, SystemColors.Control, true);
+                        timeBar.Thumbnail = thumb;
+
+                        _dirty = false;
+                        _settings.UpdateMru(fn);
+
+                        if (_settings.Autoplay)
+                        {
+                            UpdateState(AppState.Rewind);
+                            UpdateState(AppState.Play);
+                        }
+                    }
+                    else
+                    {
+                        _logger.Warn("Selected file is not mono.");
+
+                    }
+
+                    ////if (!_settings.AutoConvert)
+                    ////{
+                    //// Ask user what to do with a stereo file.
+                    //ChoiceSelector selector = new();
+                    //selector.SetOptions(["Left", "Right", "Mono"]);
+
+                    //using Form f = new()
                     //{
-                        // Ask user what to do with a stereo file.
-                        ChoiceSelector selector = new();
-                        selector.SetOptions(["Left", "Right", "Mono"]);
+                    //    Text = "Convert stereo",
+                    //    AutoScaleMode = AutoScaleMode.None,
+                    //    Location = Cursor.Position,
+                    //    StartPosition = FormStartPosition.Manual,
+                    //    FormBorderStyle = FormBorderStyle.FixedToolWindow,
+                    //    ShowIcon = false,
+                    //    ShowInTaskbar = false
+                    //};
+                    //f.ClientSize = selector.Size; // do after construction
+                    //selector.ChoiceChanged += (_, __) => f.Close();
+                    //f.Controls.Add(selector);
+                    //f.ShowDialog();
 
-                        using Form f = new()
-                        {
-                            Text = "Convert stereo",
-                            AutoScaleMode = AutoScaleMode.None,
-                            Location = Cursor.Position,
-                            StartPosition = FormStartPosition.Manual,
-                            FormBorderStyle = FormBorderStyle.FixedToolWindow,
-                            ShowIcon = false,
-                            ShowInTaskbar = false
-                        };
-                        f.ClientSize = selector.Size; // do after construction
-                        selector.ChoiceChanged += (_, __) => f.Close();
-                        f.Controls.Add(selector);
-                        f.ShowDialog();
+                    //coerce = selector.SelectedChoice switch
+                    //{
+                    //    "Left" => StereoCoercion.Left,
+                    //    "Right" => StereoCoercion.Right,
+                    //    "Mono" => StereoCoercion.Mono,
+                    //    _ => StereoCoercion.None,
+                    //};
 
-                        coerce = selector.SelectedChoice switch
-                        {
-                            "Left" => StereoCoercion.Left,
-                            "Right" => StereoCoercion.Right,
-                            "Mono" => StereoCoercion.Mono,
-                            _ => StereoCoercion.None,
-                        };
-
-                        ok = coerce != StereoCoercion.None;
+                    //ok = coerce != StereoCoercion.None;
                     //}
                     //else
                     //{
@@ -556,57 +683,57 @@ namespace Wavicler
                     //    _logger.Info($"Autoconvert {baseFn} to mono");
                     //}
                 }
-                else // mono
-                {
-                    coerce = StereoCoercion.None;
-                }
+                //else // mono
+                //{
+                //    coerce = StereoCoercion.None;
+                //}
 
-                if(ok)
-                {
-                    var tmod = coerce switch
-                    {
-                        StereoCoercion.Right => " RIGHT",
-                        StereoCoercion.Left => " LEFT",
-                        StereoCoercion.Mono => " MONO",
-                        _ => "",
-                    };
+                //if(ok)
+                //{
+                //    var tmod = coerce switch
+                //    {
+                //        StereoCoercion.Right => " RIGHT",
+                //        StereoCoercion.Left => " LEFT",
+                //        StereoCoercion.Mono => " MONO",
+                //        _ => "",
+                //    };
 
-                    var prov = new ClipSampleProvider(fn, coerce);
-                    cled = new(prov, fn);
+                //    var prov = new ClipSampleProvider(fn, coerce);
+                //    cled = new(prov, fn);
 
-                    //// Is this already open?
-                    //var tabName = baseFn + tmod;
-                    //TabPage? seltab = null;
-                    //foreach (TabPage tab in TabControl.TabPages)
-                    //{
-                    //    if (tab.Text == tabName)
-                    //    {
-                    //        seltab = tab;
-                    //        TabControl.SelectedTab = seltab;
-                    //        break;
-                    //    }
-                    //}
+                //// Is this already open?
+                //var tabName = baseFn + tmod;
+                //TabPage? seltab = null;
+                //foreach (TabPage tab in TabControl.TabPages)
+                //{
+                //    if (tab.Text == tabName)
+                //    {
+                //        seltab = tab;
+                //        TabControl.SelectedTab = seltab;
+                //        break;
+                //    }
+                //}
 
-                    //if (seltab is null) // new tab
-                    //{
-                    //    using (new WaitCursor())
-                    //    {
-                    //        var prov = new ClipSampleProvider(fn, coerce);
-                    //        CreateTab(prov, tabName, fn);
-                    //    }
-                    //}
-                }
+                //if (seltab is null) // new tab
+                //{
+                //    using (new WaitCursor())
+                //    {
+                //        var prov = new ClipSampleProvider(fn, coerce);
+                //        CreateTab(prov, tabName, fn);
+                //    }
+                //}
+                //}
 
-                if (ok)
-                {
-                    _settings.UpdateMru(fn);
+                //if (ok)
+                //{
+                //    _settings.UpdateMru(fn);
 
-                    if (_settings.Autoplay)
-                    {
-                        UpdateState(AppState.Rewind);
-                        UpdateState(AppState.Play);
-                    }
-                }
+                //    if (_settings.Autoplay)
+                //    {
+                //        UpdateState(AppState.Rewind);
+                //        UpdateState(AppState.Play);
+                //    }
+                //}
             }
             catch (Exception ex)
             {
@@ -769,12 +896,12 @@ namespace Wavicler
         #endregion
 
         #region Tab management
-        /// <summary>
-        /// Function to open a new tab.
-        /// </summary>
-        /// <param name="prov"></param>
-        /// <param name="fn"></param>
-        /// <param name="tabName"></param>
+        ///// <summary>
+        ///// Function to open a new tab.
+        ///// </summary>
+        ///// <param name="prov"></param>
+        ///// <param name="fn"></param>
+        ///// <param name="tabName"></param>
         //void CreateTab(ClipSampleProvider prov, string fn, string tabName)
         //{
         //    ClipEditor cled = new(prov, fn) { Dock = DockStyle.Fill, SelectionMode = _settings.SelectionMode };
@@ -872,7 +999,10 @@ namespace Wavicler
         {
             if (cmbSelMode.SelectedItem is not null)
             {
-                cled!.SelectionMode = _settings.SelectionMode;
+                wvData.SelectionMode = _settings.DefaultSelectionMode;
+                timeBar.SelectionMode = _settings.DefaultSelectionMode;
+
+                //cled!.SelectionMode = _settings.SelectionMode;
 
                 //_settings.SelectionMode = (WaveSelectionMode)cmbSelMode.SelectedItem;
                 //foreach (TabPage tab in TabControl.TabPages)

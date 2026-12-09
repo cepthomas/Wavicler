@@ -45,10 +45,23 @@ namespace Wavicler
         [JsonConverter(typeof(JsonColorConverter))]
         public Color TextColor { get; set; } = Color.DimGray;
 
-        //[DisplayName("Auto Convert Stereo")]
-        //[Description("Automatically convert stereo files to mono otherwise ask.")]
-        //[Browsable(true)]
-        //public bool AutoConvert { get; set; } = false;
+        [DisplayName("Auto Convert Stereo")]
+        [Description("Automatically convert stereo files to mono otherwise fail.")]
+        [Browsable(true)]
+        public bool AutoConvert { get; set; } = false;
+
+        [DisplayName("Selection Mode")]
+        [Description("Default.")]
+        [Browsable(true)]
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public WaveSelectionMode DefaultSelectionMode { get; set; } = WaveSelectionMode.Time;
+
+        [DisplayName("Snap")]
+        [Description("Default.")]
+        [Browsable(true)]
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public SnapType DefaultSnap { get; set; } = SnapType.None;
+
 
         [DisplayName("File Log Level")]
         [Description("Log level for file write.")]
@@ -101,14 +114,6 @@ namespace Wavicler
 
         [Browsable(false)]
         public double Volume { get; set; } = AudioLibConfig.MaxVolume / 2;
-
-        [Browsable(false)]
-        [JsonConverter(typeof(JsonStringEnumConverter))]
-        public WaveSelectionMode SelectionMode { get; set; } = WaveSelectionMode.Time;
-
-        [Browsable(false)]
-        [JsonConverter(typeof(JsonStringEnumConverter))]
-        public SnapType DefaultSnap { get; set; } = SnapType.None;
 
         [Browsable(false)]
         public double BPM { get; set; } = 100.0;
