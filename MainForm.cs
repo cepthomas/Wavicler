@@ -380,6 +380,19 @@ namespace Wavicler
                 _logger.Info($"State change:{newState}");
             }
 
+
+            // Run >>>>>>>>>>>>>>>
+            // Usage mirrors any other IWavePlayer: call Init with your source, Play to start, Stop to stop, and subscribe to PlaybackStopped to know when playback ends. If a SynchronizationContext is present when the player is constructed (e.g. on a UI thread), PlaybackStopped is raised on that context.
+            // using var audioFile = new AudioFileReader(fn);
+            // player.Init(audioFile);
+            // player.Play();
+            // while (player.PlaybackState == PlaybackState.Playing)
+            // {
+            //     System.Threading.Thread.Sleep(500);
+            // }
+            //
+            //_player.Init(_afr);
+
             switch (newState)
             {
                 case AppState.Complete:
