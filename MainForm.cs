@@ -370,7 +370,7 @@ namespace Wavicler
         /// <summary>
         /// General state management. Everything goes through here.
         /// </summary>
-        void UpdateState(AppState newState)
+        void UpdateState_fixme(AppState newState)
         {
             // Unhook temporarily.
             btnPlay.CheckedChanged -= ChkPlay_CheckedChanged;
