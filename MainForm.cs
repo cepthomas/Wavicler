@@ -19,8 +19,7 @@ public partial class MainForm : Form
 {
     #region Types
     /// <summary>What are we doing.</summary>
-    public enum AppState { Stop, Play, Rewind, Complete, Dead }
-    // or RunState { Stopped, Playing, Paused, Complete, Error }
+    public enum AppEvent { Stop, Play, Rewind, Complete, Error }
     #endregion
 
     #region Fields
@@ -36,8 +35,8 @@ public partial class MainForm : Form
     /// <summary>Input device for audio player.</summary>
     readonly SwappableSampleProvider _provSwap = new(1);
 
-    /// <summary>Where we be.</summary>
-    AppState _currentState = AppState.Stop;
+    ///// <summary>Where we be.</summary>
+    //AppState _currentState = AppState.Stop;
 
     /// <summary>The settings.</summary>
     readonly UserSettings _settings;
@@ -159,15 +158,14 @@ public partial class MainForm : Form
         };
         cmbSnap.SelectedItem = _settings.DefaultSnap;
 
-        btnRewind.Click += (_, __) => UpdateState(AppState.Rewind);
-        btnPlay.CheckedChanged += (_, __) => UpdateState(btnPlay.Checked ? AppState.Play : AppState.Stop); // TODO1 Pause()
+        // State.
+        btnRewind.Click += (_, __) => UpdateState(AppEvent.Rewind);
+        btnPlay.CheckedChanged += (_, __) => UpdateState(btnPlay.Checked ? AppEvent.Play : AppEvent.Stop);
 
         // File handling.
         OpenMenuItem.Click += (_, __) => Open_Click();
-        //SaveAsMenuItem.Click += (_, __) => SaveClipAs(cled);// ActiveClipEditor());
-        //CloseMenuItem.Click += (_, __) => Close(false);
-        //CloseAllMenuItem.Click += (_, __) => Close(true);
-        //ExitMenuItem.Click += (_, __) => Close(true);
+        SaveAsMenuItem.Click += (_, __) => SaveClipAs(cled);// ActiveClipEditor());
+        ExitMenuItem.Click += (_, __) => Close(true);
         MenuStrip.MenuActivate += (_, __) => UpdateUi();
         FileMenuItem.DropDownOpening += File_DropDownOpening;
 
@@ -206,31 +204,16 @@ public partial class MainForm : Form
 
         // Go-go-go.
         timer.Interval = 50;
-        
-        //timer.Tick += (_, __) => { timeBar.Current = _prov.SampleIndex; };
-
         timer.Tick += (sender, args) =>
         {
-            //int prog = 0;
             if (_prov is not null)
             {
                 timeBar.Current = _prov.SampleIndex;
-                //prog = (int)(_player.Current.TotalMilliseconds * progress.Maximum / _player.Length.TotalMilliseconds);
             }
             // TODO2?? file reader is ahead of the UI but shouldn't exceed 100%.
             //if (prog <= 100) { progress.Value = prog; }
         };
-        //TimeSpan Length { get; set; } = TimeSpan.Zero;
-        //
-        //// Note that this is somewhat inaccurate...
-        //TimeSpan Current
-        //{
-        //    get { return _afr is null ? new() : _afr.CurrentTime; }
-        //    set { _afr?.CurrentTime = value < Length ? value : Length; }
-        //}
-
         timer.Enabled = true;
-
 
         base.OnLoad(e);
     }
@@ -241,9 +224,9 @@ public partial class MainForm : Form
     /// <param name="e"></param>
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-//>            Close(true);
+        Close(true);
         LogManager.Stop();
-        UpdateState(AppState.Stop);
+        UpdateState(AppEvent.Stop);
         SaveSettings();
         base.OnFormClosing(e);
     }
@@ -277,15 +260,15 @@ public partial class MainForm : Form
     /// <summary>
     /// General state management. Everything goes through here.
     /// </summary>
-    void UpdateState(AppState newState) //TODO1 fix me
+    void UpdateState(AppEvent @event) //TODO1 fix me
     {
         // Unhook temporarily.
         btnPlay.CheckedChanged -= ChkPlay_CheckedChanged;
 
-        if (newState != _currentState)
-        {
-            _logger.Info($"State change:{newState}");
-        }
+        //if (newState != _currentState)
+        //{
+        //    _logger.Info($"State change:{newState}");
+        //}
 
 
         // Run >>>>>>>>>>>>>>>
@@ -300,32 +283,32 @@ public partial class MainForm : Form
         //
         //_player.Init(_afr);
 
-        switch (newState)
+        switch (@event)
         {
-            case AppState.Complete:
+            case AppEvent.Complete:
                 Rewind();
-                if (_settings.Loop) { Play(); }
+                if (_settings.Loop) { Play(); } // TODO1 Pause()
                 else { Stop(); }
                 break;
 
-            case AppState.Play:
+            case AppEvent.Play:
                 Play();
                 break;
 
-            case AppState.Stop:
+            case AppEvent.Stop:
                 Stop();
                 break;
 
-            case AppState.Rewind:
+            case AppEvent.Rewind:
                 Rewind();
                 break;
 
-            case AppState.Dead:
+            case AppEvent.Dead:
                 Stop();
                 break;
         }
 
-        _currentState = newState;
+ //       _currentState = newState;
 
         // Rehook.
         btnPlay.CheckedChanged += ChkPlay_CheckedChanged;
@@ -362,7 +345,7 @@ public partial class MainForm : Form
     /// <param name="e"></param>
     void ChkPlay_CheckedChanged(object? sender, EventArgs e)
     {
-        UpdateState(btnPlay.Checked ? AppState.Play : AppState.Stop);
+        UpdateState(btnPlay.Checked ? AppEvent.Play : AppEvent.Stop);
     }
 
     /// Happens at:
@@ -376,11 +359,11 @@ public partial class MainForm : Form
         if (e.Exception is not null)
         {
             _logger.Error($"Other NAudio error: {e.Exception.Message}");
-            UpdateState(AppState.Dead);
+            UpdateState(AppEvent.Dead);
         }
         else
         {
-            UpdateState(AppState.Complete);
+            UpdateState(AppEvent.Complete);
         }
     }
     // from ClipPlayer >>>>>>>>>>>>>>>>>>>>>>>>>
@@ -435,7 +418,6 @@ public partial class MainForm : Form
         }
     }
 
-
     /// <summary>
     /// Do some global key handling. Space bar is used for stop/start playing.
     /// </summary>
@@ -446,7 +428,7 @@ public partial class MainForm : Form
         {
             case Keys.Space:
                 // Toggle.
-                UpdateState(btnPlay.Checked ? AppState.Stop : AppState.Play);
+                UpdateState(btnPlay.Checked ? AppEvent.Stop : AppEvent.Play);
                 e.Handled = true;
                 break;
         }
@@ -484,31 +466,11 @@ public partial class MainForm : Form
     /// </summary>
     void UpdateUi()
     {
-        //bool anyOpen = false;
-        //bool anyDirty = false;
-        //bool currentDirty = false;
-
-        //var page = ActivePage();
-        //var cled = ActiveClipEditor();
-
-        //if (page is not null)
-        //{
-        //    currentDirty = page.Text.Contains(DIRTY_FILE_IND);
-        //}
-
-        //foreach (TabPage tab in TabControl.TabPages)
-        //{
-        //    anyOpen = true;
-        //    anyDirty |= tab.Text.Contains(DIRTY_FILE_IND);
-        //}
-
         btnRewind.Enabled = _prov is not null;
         btnPlay.Enabled = _prov is not null;
 
         OpenMenuItem.Enabled = true;
-//>            SaveAsMenuItem.Enabled = currentDirty;
-//>            CloseMenuItem.Enabled = anyOpen;
-//>            CloseAllMenuItem.Enabled = anyOpen;
+        SaveAsMenuItem.Enabled = _dirty;
         ExitMenuItem.Enabled = true;
 
         AboutMenuItem.Enabled = true;
@@ -520,9 +482,19 @@ public partial class MainForm : Form
     }
     #endregion
 
-
-
     #region File I/O
+    /// <summary>
+    /// Allows the user to select from file system.
+    /// </summary>
+    void Open_Click()
+    {
+        var fn = GetUserFileName(false);
+        if (fn != "")
+        {
+            OpenFile(fn);
+        }
+    }
+
     /// <summary>
     /// Common file opener.
     /// </summary>
@@ -535,7 +507,7 @@ public partial class MainForm : Form
         // Is it me?
         if (fn == _fileName) return true;
 
-        UpdateState(AppState.Stop);
+        UpdateState(AppEvent.Stop);
 
         try
         {
@@ -582,8 +554,8 @@ public partial class MainForm : Form
 
             if (_settings.Autoplay)
             {
-                UpdateState(AppState.Rewind);
-                UpdateState(AppState.Play);
+                UpdateState(AppEvent.Rewind);
+                UpdateState(AppEvent.Play);
             }
         }
         catch (Exception ex)
@@ -595,18 +567,6 @@ public partial class MainForm : Form
         UpdateUi();
 
         return ok;
-    }
-
-    /// <summary>
-    /// Allows the user to select from file system.
-    /// </summary>
-    void Open_Click()
-    {
-        var fn = GetUserFileName(false);
-        if (fn != "")
-        {
-            OpenFile(fn);
-        }
     }
 
     /// <summary>
@@ -641,61 +601,31 @@ public partial class MainForm : Form
         return ok;
     }
 
-    ///// <summary>
-    ///// General closer/saver.
-    ///// </summary>
-    ///// <param name="all">Close all if true otherwise just the current selected.</param>
-    //void Close(bool all)
-    //{
-    //    if (all)
-    //    {
-    //        while (TabControl.TabCount > 0)
-    //        {
-    //            CloseTab(TabControl.TabPages[0]);
-    //        }
-    //    }
-    //    else if (TabControl.TabCount > 0)
-    //    {
-    //        CloseTab(TabControl.SelectedTab!);
-    //    }
+    /// <summary>
+    /// General closer/saver.
+    /// </summary>
+    void Close()
+    {
+        // Ask to save.
+        var res = MessageBox.Show($"Clip XXX has unsaved changes. Do you want to save it?",
+            "Close Clip", MessageBoxButtons.YesNoCancel);
 
-    //    // Local function.
-    //    void CloseTab(TabPage page)
-    //    {
-    //        bool closeIt = true;
+        switch (res)
+        {
+            case DialogResult.Yes:
+                SaveClipAs(ActiveClipEditor());
+                break;
 
-    //        if (page.Text.Contains(DIRTY_FILE_IND))
-    //        {
-    //            // Ask to save.
-    //            var res = MessageBox.Show($"Clip {page.Text.Replace(DIRTY_FILE_IND, "")} has unsaved changes. Do you want to save it?",
-    //                "Close Clip", MessageBoxButtons.YesNoCancel);
+            case DialogResult.No:
+                // Don't save file.
+                break;
 
-    //            switch(res)
-    //            {
-    //                case DialogResult.Yes:
-    //                    SaveClipAs(ActiveClipEditor());
-    //                    break;
+            case DialogResult.Cancel:
+                break;
+        }
 
-    //                case DialogResult.No:
-    //                    // Don't save file.
-    //                    break;
-
-    //                case DialogResult.Cancel:
-    //                    closeIt = false;
-    //                    break;
-    //            }
-    //        }
-
-    //        if (closeIt)
-    //        {
-    //            ActiveClipEditor()?.Dispose();
-    //            TabControl.TabPages.Remove(page);
-    //            page.Dispose();
-    //        }
-    //    }
-
-    //    UpdateUi();
-    //}
+        UpdateUi();
+    }
     #endregion
 
     #region Navigator
@@ -752,18 +682,6 @@ public partial class MainForm : Form
         {
             wvData.SelectionMode = _settings.DefaultSelectionMode;
             timeBar.SelectionMode = _settings.DefaultSelectionMode;
-
-            //cled!.SelectionMode = _settings.SelectionMode;
-
-            //_settings.SelectionMode = (WaveSelectionMode)cmbSelMode.SelectedItem;
-            //foreach (TabPage tab in TabControl.TabPages)
-            //{
-            //    if (tab.Controls.Count > 0)
-            //    {
-            //        var cled = tab.Controls[0] as ClipEditor;
-            //        cled!.SelectionMode = _settings.SelectionMode;
-            //    }
-            //}
         }
     }
     #endregion
