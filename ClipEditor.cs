@@ -63,19 +63,6 @@ namespace Wavicler
             // Viewer events.
             wvData.StateChange += ProcessViewerStateChange;
 
-            // Add some stuff to viewer context menu.
-            wvData.ExtraMenuItems.Add(new ToolStripSeparator());
-            wvData.ExtraMenuItems.Add(new ToolStripMenuItem(
-                "Copy To New Clip",
-                null,
-                (_, __) => { ServiceRequest?.Invoke(this, new() { Request = ServiceRequestType.CopySelectionToNewClip }); }
-            ));
-            wvData.ExtraMenuItems.Add(new ToolStripMenuItem(
-                "Close",
-                null,
-                (_, __) => { ServiceRequest?.Invoke(this, new() { Request = ServiceRequestType.Close }); }
-            ));
-
             // Progress bar.
             timeBar.Length = _prov.Length;
             timeBar.Current = 0;

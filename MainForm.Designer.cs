@@ -23,9 +23,6 @@
             toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             SaveAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
-            CloseMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            CloseAllMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             ExitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             ToolsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             ResampleMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -56,11 +53,11 @@
             toolStripSeparator10 = new System.Windows.Forms.ToolStripSeparator();
             toolTip = new System.Windows.Forms.ToolTip(components);
             ftree = new Ephemera.NBagOfUis.FilTree();
+            timeBar = new Ephemera.AudioLib.TimeBar();
             statusStrip = new System.Windows.Forms.StatusStrip();
             statusInfo = new System.Windows.Forms.ToolStripStatusLabel();
             tvInfo = new Ephemera.NBagOfUis.TextViewer();
             timer = new System.Windows.Forms.Timer(components);
-            timeBar = new Ephemera.AudioLib.TimeBar();
             wvData = new Ephemera.AudioLib.WaveViewer();
             MenuStrip.SuspendLayout();
             ToolStrip.SuspendLayout();
@@ -80,7 +77,7 @@
             // 
             // FileMenuItem
             // 
-            FileMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { OpenMenuItem, RecentMenuItem, toolStripSeparator3, SaveAsMenuItem, toolStripSeparator2, CloseMenuItem, CloseAllMenuItem, toolStripSeparator1, ExitMenuItem });
+            FileMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { OpenMenuItem, RecentMenuItem, toolStripSeparator3, SaveAsMenuItem, toolStripSeparator2, ExitMenuItem });
             FileMenuItem.Name = "FileMenuItem";
             FileMenuItem.Size = new System.Drawing.Size(46, 24);
             FileMenuItem.Text = "File";
@@ -89,55 +86,36 @@
             // 
             OpenMenuItem.Name = "OpenMenuItem";
             OpenMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O;
-            OpenMenuItem.Size = new System.Drawing.Size(246, 26);
+            OpenMenuItem.Size = new System.Drawing.Size(233, 26);
             OpenMenuItem.Text = "Open";
             // 
             // RecentMenuItem
             // 
             RecentMenuItem.Name = "RecentMenuItem";
-            RecentMenuItem.Size = new System.Drawing.Size(246, 26);
+            RecentMenuItem.Size = new System.Drawing.Size(233, 26);
             RecentMenuItem.Text = "Recent";
             // 
             // toolStripSeparator3
             // 
             toolStripSeparator3.Name = "toolStripSeparator3";
-            toolStripSeparator3.Size = new System.Drawing.Size(243, 6);
+            toolStripSeparator3.Size = new System.Drawing.Size(230, 6);
             // 
             // SaveAsMenuItem
             // 
             SaveAsMenuItem.Name = "SaveAsMenuItem";
             SaveAsMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.S;
-            SaveAsMenuItem.Size = new System.Drawing.Size(246, 26);
+            SaveAsMenuItem.Size = new System.Drawing.Size(233, 26);
             SaveAsMenuItem.Text = "Save As";
             // 
             // toolStripSeparator2
             // 
             toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new System.Drawing.Size(243, 6);
-            // 
-            // CloseMenuItem
-            // 
-            CloseMenuItem.Name = "CloseMenuItem";
-            CloseMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.W;
-            CloseMenuItem.Size = new System.Drawing.Size(246, 26);
-            CloseMenuItem.Text = "Close";
-            // 
-            // CloseAllMenuItem
-            // 
-            CloseAllMenuItem.Name = "CloseAllMenuItem";
-            CloseAllMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.W;
-            CloseAllMenuItem.Size = new System.Drawing.Size(246, 26);
-            CloseAllMenuItem.Text = "Close All";
-            // 
-            // toolStripSeparator1
-            // 
-            toolStripSeparator1.Name = "toolStripSeparator1";
-            toolStripSeparator1.Size = new System.Drawing.Size(243, 6);
+            toolStripSeparator2.Size = new System.Drawing.Size(230, 6);
             // 
             // ExitMenuItem
             // 
             ExitMenuItem.Name = "ExitMenuItem";
-            ExitMenuItem.Size = new System.Drawing.Size(246, 26);
+            ExitMenuItem.Size = new System.Drawing.Size(233, 26);
             ExitMenuItem.Text = "Exit";
             // 
             // ToolsMenuItem
@@ -346,6 +324,16 @@
             toolTip.SetToolTip(ftree, "File selection");
             ftree.FileSelected += Navigator_FileSelected;
             // 
+            // timeBar
+            // 
+            timeBar.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            timeBar.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            timeBar.Location = new System.Drawing.Point(449, 80);
+            timeBar.Name = "timeBar";
+            timeBar.Size = new System.Drawing.Size(789, 49);
+            timeBar.TabIndex = 93;
+            toolTip.SetToolTip(timeBar, "Zoom zoom");
+            // 
             // statusStrip
             // 
             statusStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
@@ -375,16 +363,6 @@
             tvInfo.TabIndex = 92;
             tvInfo.TabStop = false;
             tvInfo.WordWrap = true;
-            // 
-            // timeBar
-            // 
-            timeBar.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            timeBar.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            timeBar.Location = new System.Drawing.Point(449, 80);
-            timeBar.Name = "timeBar";
-            timeBar.Size = new System.Drawing.Size(789, 49);
-            timeBar.TabIndex = 93;
-            toolTip.SetToolTip(timeBar, "Zoom zoom");
             // 
             // wvData
             // 
@@ -442,15 +420,11 @@
         private System.Windows.Forms.ToolStripMenuItem SettingsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem OpenMenuItem;
         private System.Windows.Forms.ToolStripMenuItem RecentMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem CloseMenuItem;
         private System.Windows.Forms.ToolStripMenuItem ExitMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem CloseAllMenuItem;
         private System.Windows.Forms.ToolStripMenuItem ResampleMenuItem;
         private System.Windows.Forms.ToolStripMenuItem SplitStereoMenuItem;
         private System.Windows.Forms.ToolStripMenuItem ToMonoMenuItem;
         private System.Windows.Forms.ToolStripMenuItem SaveAsMenuItem;
-
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
