@@ -26,29 +26,23 @@ public partial class MainForm : Form
     /// <summary>My logger.</summary>
     readonly Logger _logger = LogManager.CreateLogger("Main");
 
+    /// <summary>The settings.</summary>
+    readonly UserSettings _settings;
+
     /// <summary>Wave output play device.</summary>
     readonly MMDevice? _dev = null;
 
     /// <summary>Wave output device.</summary>
     readonly WasapiPlayer _player;
 
-    /// <summary>Input device for audio player.</summary>
+    /// <summary>Input device for audio player - swappable input.</summary>
     readonly SwappableSampleProvider _provSwap = new(1);
 
-    ///// <summary>Where we be.</summary>
-    //AppState _currentState = AppState.Stop;
-
-    /// <summary>The settings.</summary>
-    readonly UserSettings _settings;
-
-    /// <summary>The bound input sample provider.</summary>
-    ClipSampleProvider? _prov = null;
+    /// <summary>The source input sample provider.</summary>
+    ClipSampleProvider? _provSrc = null;
 
     /// <summary>Current file name, if available.</summary>
     string? _fileName = null;
-
-    /// <summary>Clip edited.</summary>
-    bool _dirty = false;
     #endregion
 
     #region Lifecycle
@@ -87,7 +81,7 @@ public partial class MainForm : Form
         statusInfo.Text = "";
         Text = $"Wavicler {MiscUtils.GetVersionString()}";
 
-        // Create output.
+        // Create output device.
         try
         {
             _dev = AudioUtils.OpenDevice(_settings.WavOutDevice);
@@ -105,6 +99,7 @@ public partial class MainForm : Form
             //.WithMmcssThreadPriority("Pro Audio")
             //.WithCategory(AudioStreamCategory.Media)
 
+            _player.Init(_provSwap);
             _player.Volume = (float)_settings.Volume;
             _player.PlaybackStopped += Player_PlaybackStopped;
         }
@@ -143,7 +138,7 @@ public partial class MainForm : Form
         cmbSelMode.SelectedIndexChanged += CmbSelMode_SelectedIndexChanged;
         cmbSelMode.SelectedItem = _settings.DefaultSelectionMode;
 
-        // Snap.
+        // Snap.TODO1 inadequate - need to allow user to pick explicit.
         cmbSnap.Items.Add(SnapType.None);
         cmbSnap.Items.Add(SnapType.Coarse);
         cmbSnap.Items.Add(SnapType.Fine);
@@ -160,12 +155,12 @@ public partial class MainForm : Form
 
         // State.
         btnRewind.Click += (_, __) => UpdateState(AppEvent.Rewind);
-        btnPlay.CheckedChanged += (_, __) => UpdateState(btnPlay.Checked ? AppEvent.Play : AppEvent.Stop);
+//        btnPlay.CheckedChanged += (_, __) => UpdateState(btnPlay.Checked ? AppEvent.Play : AppEvent.Stop);
+        btnPlay.Click += (_, __) => UpdateState(btnPlay.Checked ? AppEvent.Play : AppEvent.Stop);
 
         // File handling.
         OpenMenuItem.Click += (_, __) => Open_Click();
-        SaveAsMenuItem.Click += (_, __) => SaveClipAs(cled);// ActiveClipEditor());
-        ExitMenuItem.Click += (_, __) => Close(true);
+        SaveSelAsMenuItem.Click += (_, __) => SaveSelAs();
         MenuStrip.MenuActivate += (_, __) => UpdateUi();
         FileMenuItem.DropDownOpening += File_DropDownOpening;
 
@@ -177,10 +172,10 @@ public partial class MainForm : Form
         ToMonoMenuItem.Click += (_, __) => ToMono();
 
         // Viewer events.
-        wvData.StateChange += ProcessViewerStateChange;
+        wvData.StateChange += ViewerStateChange;
 
         // Progress bar.
-        timeBar.CurrentChanged += (_, __) => { _prov?.SampleIndex = timeBar.Current; }; // TODO1 misaligned like lib tester
+        timeBar.CurrentChanged += (_, __) => { _provSrc?.Position = timeBar.Current; }; // TODO1 misaligned like lib tester
 
         wvData.WaveColor = _settings.WaveColor;
         wvData.GridColor = _settings.GridColor;
@@ -206,9 +201,9 @@ public partial class MainForm : Form
         timer.Interval = 50;
         timer.Tick += (sender, args) =>
         {
-            if (_prov is not null)
+            if (_provSrc is not null)
             {
-                timeBar.Current = _prov.SampleIndex;
+                timeBar.Current = _provSrc.Position;
             }
             // TODO2?? file reader is ahead of the UI but shouldn't exceed 100%.
             //if (prog <= 100) { progress.Value = prog; }
@@ -224,10 +219,11 @@ public partial class MainForm : Form
     /// <param name="e"></param>
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        Close(true);
-        LogManager.Stop();
         UpdateState(AppEvent.Stop);
+        _player.Stop();
+        LogManager.Stop();
         SaveSettings();
+
         base.OnFormClosing(e);
     }
 
@@ -237,20 +233,14 @@ public partial class MainForm : Form
     /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
     protected override void Dispose(bool disposing)
     {
-        if (disposing && (components != null))
+        if (disposing)
         {
-            components.Dispose();
+            // Dispose our stuff.
+            _player.Dispose();
+            wvData.Dispose();
+            components?.Dispose();
+            components = null;
         }
-
-        // My stuff here.
-        _player.Stop();
-        _player.Dispose();
-//>            _afr?.Dispose();
-
-        _player.Stop();
-        _player.Dispose();
-
-        wvData.Dispose();
 
         base.Dispose(disposing);
     }
@@ -260,92 +250,51 @@ public partial class MainForm : Form
     /// <summary>
     /// General state management. Everything goes through here.
     /// </summary>
-    void UpdateState(AppEvent @event) //TODO1 fix me
+    /// <param name="event"></param>
+    /// <param name="info"></param>
+    void UpdateState(AppEvent @event, string? info = null)
     {
-        // Unhook temporarily.
-        btnPlay.CheckedChanged -= ChkPlay_CheckedChanged;
-
-        //if (newState != _currentState)
-        //{
-        //    _logger.Info($"State change:{newState}");
-        //}
-
-
-        // Run >>>>>>>>>>>>>>>
-        // Usage mirrors any other IWavePlayer: call Init with your source, Play to start, Stop to stop, and subscribe to PlaybackStopped to know when playback ends. If a SynchronizationContext is present when the player is constructed (e.g. on a UI thread), PlaybackStopped is raised on that context.
-        // using var audioFile = new AudioFileReader(fn);
-        // player.Init(audioFile);
-        // player.Play();
-        // while (player.PlaybackState == PlaybackState.Playing)
-        // {
-        //     System.Threading.Thread.Sleep(500);
-        // }
-        //
-        //_player.Init(_afr);
+        //tvInfo.Append($"ENTER {@event}  chk:{btnPlay.Checked}");
 
         switch (@event)
         {
             case AppEvent.Complete:
-                Rewind();
-                if (_settings.Loop) { Play(); } // TODO1 Pause()
-                else { Stop(); }
+                _provSrc?.Rewind();
+                if (_settings.Loop)
+                {
+                    _player.Play();
+                    btnPlay.Checked = true;
+                }
+                else
+                {
+                    _player.Stop();
+                    btnPlay.Checked = false;
+                }
                 break;
 
             case AppEvent.Play:
-                Play();
+                _player.Play();
+                btnPlay.Checked = true;
                 break;
 
             case AppEvent.Stop:
-                Stop();
+                _player.Stop();
+                btnPlay.Checked = false;
                 break;
 
             case AppEvent.Rewind:
-                Rewind();
+                _provSrc?.Rewind();
                 break;
 
-            case AppEvent.Dead:
-                Stop();
-                break;
-        }
-
- //       _currentState = newState;
-
-        // Rehook.
-        btnPlay.CheckedChanged += ChkPlay_CheckedChanged;
-
-        // Local funcs
-        void Play()
-        {
-            btnPlay.Checked = true;
-            _player.Play();
-            if(_player.PlaybackState != PlaybackState.Playing)
-            {
-                _logger.Error($"Player won't run");
+            case AppEvent.Error:
+                _logger.Error($"Player error: {info}");
+                _player.Stop();
+                _provSrc?.Rewind();
                 btnPlay.Checked = false;
-            }
+                break;
         }
 
-        void Stop()
-        {
-            btnPlay.Checked = false;
-            _player.Stop();
-        }
-
-        void Rewind()
-        {
-            //var cled = ActiveClipEditor();
-            _prov?.Rewind();
-        }
-    }
-
-    /// <summary>
-    /// Play button handler.
-    /// </summary>
-    /// <param name="sender"></param>
-    /// <param name="e"></param>
-    void ChkPlay_CheckedChanged(object? sender, EventArgs e)
-    {
-        UpdateState(btnPlay.Checked ? AppEvent.Play : AppEvent.Stop);
+        //tvInfo.Append($"EXIT  {@event}  chk:{btnPlay.Checked}");
     }
 
     /// Happens at:
@@ -358,55 +307,39 @@ public partial class MainForm : Form
     {
         if (e.Exception is not null)
         {
-            _logger.Error($"Other NAudio error: {e.Exception.Message}");
-            UpdateState(AppEvent.Dead);
+            UpdateState(AppEvent.Error, e.Exception.Message);
+        }
+        else if (_provSrc is null)
+        {
+            // Nothing, ignore.
+        }
+        else if (_provSrc.Position >= (_provSrc.Selection.Valid ? _provSrc.Selection.End -1 : _provSrc.Length - 1))
+        {
+            // Done, notify
+            UpdateState(AppEvent.Complete);
         }
         else
         {
-            UpdateState(AppEvent.Complete);
+            // Paused, don't notify.
         }
     }
-    // from ClipPlayer >>>>>>>>>>>>>>>>>>>>>>>>>
-    // void Player_PlaybackStopped(object? sender, StoppedEventArgs e)
-    // {
-    //     var evt = new StateChangeEventArgs();
-    //     switch (State, e.Exception)
-    //     {
-    //         case (_, not null):
-    //             State = RunState.Error;
-    //             evt.Text = e.Exception.Message;
-    //             StateChange?.Invoke(this, evt);
-    //             break;
-    //         case (RunState.Paused, null):
-    //             // don't notify
-    //             break;
-    //         case (_, null):
-    //             // _afr.Position = 0;
-    //             // notify
-    //             State = RunState.Complete;
-    //             StateChange?.Invoke(this, evt);
-    //         break;
-    //     }
-    // }
-    #endregion
-
 
     /// Process viewer UI changes. Update the bound sample provider.
-    void ProcessViewerStateChange(object? sender, WaveViewer.StateChangeEventArgs e)
+    void ViewerStateChange(object? sender, WaveViewer.StateChangeEventArgs e)
     {
         switch (e.What)
         {
             case WaveViewer.WhatChange.Gain:
-                _prov?.Gain = wvData.Gain;
+                _provSrc?.Gain = wvData.Gain;
                 break;
 
             case WaveViewer.WhatChange.SelStart:
-                _prov?.Selection = wvData.Selection;
-                _prov?.Rewind();
+                _provSrc?.Selection = wvData.Selection;
+                _provSrc?.Rewind();
                 break;
 
             case WaveViewer.WhatChange.SelLength:
-                _prov?.Selection = wvData.Selection;
+                _provSrc?.Selection = wvData.Selection;
                 break;
 
             case WaveViewer.WhatChange.Marker:
@@ -417,6 +350,7 @@ public partial class MainForm : Form
                 break;
         }
     }
+    #endregion
 
     /// <summary>
     /// Do some global key handling. Space bar is used for stop/start playing.
@@ -462,16 +396,15 @@ public partial class MainForm : Form
     }
 
     /// <summary>
-    /// Set UI item enables according to system states.
+    /// Set UI item enables according to state.
     /// </summary>
     void UpdateUi()
     {
-        btnRewind.Enabled = _prov is not null;
-        btnPlay.Enabled = _prov is not null;
+        btnRewind.Enabled = _provSrc is not null;
+        btnPlay.Enabled = _provSrc is not null;
 
         OpenMenuItem.Enabled = true;
-        SaveAsMenuItem.Enabled = _dirty;
-        ExitMenuItem.Enabled = true;
+        SaveSelAsMenuItem.Enabled = wvData.Selection.Valid;
 
         AboutMenuItem.Enabled = true;
         SettingsMenuItem.Enabled = true;
@@ -509,6 +442,9 @@ public partial class MainForm : Form
 
         UpdateState(AppEvent.Stop);
 
+        // TODO2 For some reason opening flac in this app the first time is slow... 10 seconds.
+        _ = new WaitCursor();
+
         try
         {
             // Do validity checks.
@@ -528,7 +464,7 @@ public partial class MainForm : Form
             {
                 if (_settings.AutoConvert)
                 {
-                    _prov = new ClipSampleProvider(afr, StereoCoercion.Mono);
+                    _provSrc = new ClipSampleProvider(afr, StereoCoercion.Mono);
                 }
                 else
                 {
@@ -537,19 +473,20 @@ public partial class MainForm : Form
             }
             else // mono as is
             {
-                _prov = new ClipSampleProvider(afr, StereoCoercion.None);
+                _provSrc = new ClipSampleProvider(afr, StereoCoercion.None);
             }
 
             ///// If we got here - loaded ok. /////
             // Hook up provider and UI.
-            wvData.Init(_prov);
-            timeBar.Length = _prov.Length;
+            _provSwap.SetInput(_provSrc);
+            wvData.Init(_provSrc);
+            _provSrc.Rewind(); // need to do this after wvData.Init()
+            timeBar.Length = _provSrc.Length;
             timeBar.Current = 0;
 
             var thumb = wvData.RenderThumbnail(timeBar.Width, timeBar.Height, _settings.WaveColor, SystemColors.Control, true);
             timeBar.Thumbnail = thumb;
 
-            _dirty = false;
             _settings.UpdateMru(fn);
 
             if (_settings.Autoplay)
@@ -570,61 +507,49 @@ public partial class MainForm : Form
     }
 
     /// <summary>
-    /// Save the clip to file.
+    /// Save the selection to file or clipboard.
     /// </summary>
-    /// <param name="fn">The file to save to.</param>
+    /// <param name="clipb">Use clipboard.</param>
     /// <returns>Status.</returns>
-    bool SaveClip(string fn) // TODO1 save selection -> clipboard and/or file
+    bool SaveSelAs(bool clipb = false) // TODO1 test both
     {
         bool ok = false;
 
-        try
+        if (clipb)
+        {
+            try
+            {
+                var data = AudioUtils.ReadAll(wvData);
+                Clipboard.SetData("FloatArray", data);
+            }
+            catch (Exception e)
+            {
+                _logger.Error($"Couldn't save to clipboard: {e.Message}");
+            }
+        }
+        else // file
         {
             using SaveFileDialog saveDlg = new()
             {
-                Filter = $"Audio Files|{AudioLibConfig.AudioFileTypes}",
-                Title = "Save as file"
+                Filter = $"Wave File|*.wav",
+                Title = "Save selection to file"
             };
-
             if (saveDlg.ShowDialog() == DialogResult.OK)
             {
-                SaveClip(saveDlg.FileName);
+                try
+                {
+                    WaveFileWriter.CreateWaveFile16(saveDlg.FileName, wvData);
+                }
+                catch (Exception e)
+                {
+                    _logger.Error($"Couldn't save {saveDlg.FileName}: {e.Message}");
+                }
             }
-        }
-        catch (Exception e)
-        {
-            _logger.Error($"Couldn't save {fn}: {e.Message}");
         }
 
         UpdateUi();
 
         return ok;
-    }
-
-    /// <summary>
-    /// General closer/saver.
-    /// </summary>
-    void Close()
-    {
-        // Ask to save.
-        var res = MessageBox.Show($"Clip XXX has unsaved changes. Do you want to save it?",
-            "Close Clip", MessageBoxButtons.YesNoCancel);
-
-        switch (res)
-        {
-            case DialogResult.Yes:
-                SaveClipAs(ActiveClipEditor());
-                break;
-
-            case DialogResult.No:
-                // Don't save file.
-                break;
-
-            case DialogResult.Cancel:
-                break;
-        }
-
-        UpdateUi();
     }
     #endregion
 

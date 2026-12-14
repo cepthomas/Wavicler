@@ -21,9 +21,7 @@
             OpenMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             RecentMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
-            SaveAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
-            ExitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            SaveSelAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             ToolsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             ResampleMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             SplitStereoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -77,7 +75,7 @@
             // 
             // FileMenuItem
             // 
-            FileMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { OpenMenuItem, RecentMenuItem, toolStripSeparator3, SaveAsMenuItem, toolStripSeparator2, ExitMenuItem });
+            FileMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { OpenMenuItem, RecentMenuItem, toolStripSeparator3, SaveSelAsMenuItem });
             FileMenuItem.Name = "FileMenuItem";
             FileMenuItem.Size = new System.Drawing.Size(46, 24);
             FileMenuItem.Text = "File";
@@ -100,23 +98,12 @@
             toolStripSeparator3.Name = "toolStripSeparator3";
             toolStripSeparator3.Size = new System.Drawing.Size(230, 6);
             // 
-            // SaveAsMenuItem
+            // SaveSelAsMenuItem
             // 
-            SaveAsMenuItem.Name = "SaveAsMenuItem";
-            SaveAsMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.S;
-            SaveAsMenuItem.Size = new System.Drawing.Size(233, 26);
-            SaveAsMenuItem.Text = "Save As";
-            // 
-            // toolStripSeparator2
-            // 
-            toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new System.Drawing.Size(230, 6);
-            // 
-            // ExitMenuItem
-            // 
-            ExitMenuItem.Name = "ExitMenuItem";
-            ExitMenuItem.Size = new System.Drawing.Size(233, 26);
-            ExitMenuItem.Text = "Exit";
+            SaveSelAsMenuItem.Name = "SaveSelAsMenuItem";
+            SaveSelAsMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.S;
+            SaveSelAsMenuItem.Size = new System.Drawing.Size(298, 26);
+            SaveSelAsMenuItem.Text = "Save Selection As";
             // 
             // ToolsMenuItem
             // 
@@ -420,13 +407,11 @@
         private System.Windows.Forms.ToolStripMenuItem SettingsMenuItem;
         private System.Windows.Forms.ToolStripMenuItem OpenMenuItem;
         private System.Windows.Forms.ToolStripMenuItem RecentMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem ExitMenuItem;
         private System.Windows.Forms.ToolStripMenuItem ResampleMenuItem;
         private System.Windows.Forms.ToolStripMenuItem SplitStereoMenuItem;
         private System.Windows.Forms.ToolStripMenuItem ToMonoMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem SaveAsMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem SaveSelAsMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator5;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator6;
