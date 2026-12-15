@@ -155,12 +155,12 @@ public partial class MainForm : Form
 
         // State.
         btnRewind.Click += (_, __) => UpdateState(AppEvent.Rewind);
-//        btnPlay.CheckedChanged += (_, __) => UpdateState(btnPlay.Checked ? AppEvent.Play : AppEvent.Stop);
         btnPlay.Click += (_, __) => UpdateState(btnPlay.Checked ? AppEvent.Play : AppEvent.Stop);
 
         // File handling.
         OpenMenuItem.Click += (_, __) => Open_Click();
         SaveSelAsMenuItem.Click += (_, __) => SaveSelAs();
+        CopySelectionMenuItem.Click += (_, __) => SaveSelAs(true);
         MenuStrip.MenuActivate += (_, __) => UpdateUi();
         FileMenuItem.DropDownOpening += File_DropDownOpening;
 
@@ -477,13 +477,15 @@ public partial class MainForm : Form
             }
 
             ///// If we got here - loaded ok. /////
+
             // Hook up provider and UI.
             _provSwap.SetInput(_provSrc);
             wvData.Init(_provSrc);
-            _provSrc.Rewind(); // need to do this after wvData.Init()
+            // Note WaveViewer.Init() leaves position at end so reset it.
+            _provSrc.Rewind();
+
             timeBar.Length = _provSrc.Length;
             timeBar.Current = 0;
-
             var thumb = wvData.RenderThumbnail(timeBar.Width, timeBar.Height, _settings.WaveColor, SystemColors.Control, true);
             timeBar.Thumbnail = thumb;
 
@@ -520,7 +522,8 @@ public partial class MainForm : Form
             try
             {
                 var data = AudioUtils.ReadAll(wvData);
-                Clipboard.SetData("FloatArray", data);
+                var dataXX = AudioUtils.ReadAll(_provSrc);
+                Clipboard.SetData(DataFormats.WaveAudio, data);
             }
             catch (Exception e)
             {
@@ -538,6 +541,8 @@ public partial class MainForm : Form
             {
                 try
                 {
+                    var data = AudioUtils.ReadAll(wvData);
+                    var dataXX = AudioUtils.ReadAll(_provSrc);
                     WaveFileWriter.CreateWaveFile16(saveDlg.FileName, wvData);
                 }
                 catch (Exception e)

@@ -57,6 +57,7 @@
             tvInfo = new Ephemera.NBagOfUis.TextViewer();
             timer = new System.Windows.Forms.Timer(components);
             wvData = new Ephemera.AudioLib.WaveViewer();
+            CopySelectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             MenuStrip.SuspendLayout();
             ToolStrip.SuspendLayout();
             statusStrip.SuspendLayout();
@@ -75,7 +76,7 @@
             // 
             // FileMenuItem
             // 
-            FileMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { OpenMenuItem, RecentMenuItem, toolStripSeparator3, SaveSelAsMenuItem });
+            FileMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { OpenMenuItem, RecentMenuItem, toolStripSeparator3, SaveSelAsMenuItem, CopySelectionMenuItem });
             FileMenuItem.Name = "FileMenuItem";
             FileMenuItem.Size = new System.Drawing.Size(46, 24);
             FileMenuItem.Text = "File";
@@ -84,19 +85,19 @@
             // 
             OpenMenuItem.Name = "OpenMenuItem";
             OpenMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O;
-            OpenMenuItem.Size = new System.Drawing.Size(233, 26);
+            OpenMenuItem.Size = new System.Drawing.Size(298, 26);
             OpenMenuItem.Text = "Open";
             // 
             // RecentMenuItem
             // 
             RecentMenuItem.Name = "RecentMenuItem";
-            RecentMenuItem.Size = new System.Drawing.Size(233, 26);
+            RecentMenuItem.Size = new System.Drawing.Size(298, 26);
             RecentMenuItem.Text = "Recent";
             // 
             // toolStripSeparator3
             // 
             toolStripSeparator3.Name = "toolStripSeparator3";
-            toolStripSeparator3.Size = new System.Drawing.Size(230, 6);
+            toolStripSeparator3.Size = new System.Drawing.Size(295, 6);
             // 
             // SaveSelAsMenuItem
             // 
@@ -361,6 +362,13 @@
             wvData.Size = new System.Drawing.Size(789, 323);
             wvData.TabIndex = 94;
             // 
+            // CopySelectionMenuItem
+            // 
+            CopySelectionMenuItem.Name = "CopySelectionMenuItem";
+            CopySelectionMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.C;
+            CopySelectionMenuItem.Size = new System.Drawing.Size(298, 26);
+            CopySelectionMenuItem.Text = "Copy Selection";
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
@@ -436,5 +444,6 @@
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator10;
         private Ephemera.AudioLib.TimeBar timeBar;
         private Ephemera.AudioLib.WaveViewer wvData;
+        private System.Windows.Forms.ToolStripMenuItem CopySelectionMenuItem;
     }
 }
