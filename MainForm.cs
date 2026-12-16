@@ -205,7 +205,7 @@ public partial class MainForm : Form
             {
                 timeBar.Current = _provSrc.Position;
             }
-            // TODO2?? file reader is ahead of the UI but shouldn't exceed 100%.
+            // TODO file reader is ahead of the UI but shouldn't exceed 100%.
             //if (prog <= 100) { progress.Value = prog; }
         };
         timer.Enabled = true;
@@ -442,7 +442,7 @@ public partial class MainForm : Form
 
         UpdateState(AppEvent.Stop);
 
-        // TODO2 For some reason opening flac in this app the first time is slow... 10 seconds.
+        // TODO For some reason opening flac in this app in VS the first time is slow... 10 seconds.
         _ = new WaitCursor();
 
         try
@@ -526,7 +526,7 @@ public partial class MainForm : Form
             try
             {
                 _provSrc.Rewind();
-                var wavprov = _provSrc.ToWaveProvider(); // TODO2 test this
+                var wavprov = _provSrc.ToWaveProvider(); // TODO1 test this
 
                 using var stream = new MemoryStream();
                 using (var writer = new WaveFileWriter(new NAudio.Utils.IgnoreDisposeStream(stream), wavprov.WaveFormat))
