@@ -42,7 +42,7 @@ public partial class MainForm : Form
     ClipSampleProvider? _provSrc = null;
 
     /// <summary>Current file name, if available.</summary>
-    string? _fileName = null;
+    string _fileName = "";
     #endregion
 
     #region Lifecycle
@@ -175,7 +175,7 @@ public partial class MainForm : Form
         wvData.StateChange += ViewerStateChange;
 
         // Progress bar.
-        timeBar.CurrentChanged += (_, __) => { _provSrc?.Position = timeBar.Current; }; // TODO1 misaligned like lib tester
+        timeBar.CurrentChanged += (_, __) => { _provSrc?.Position = timeBar.Current; };
 
         wvData.WaveColor = _settings.WaveColor;
         wvData.GridColor = _settings.GridColor;
@@ -313,7 +313,7 @@ public partial class MainForm : Form
         {
             // Nothing, ignore.
         }
-        else if (_provSrc.Position >= (_provSrc.Selection.Valid ? _provSrc.Selection.End -1 : _provSrc.Length - 1))
+        else if (_provSrc.Position >= (_provSrc.Selection.Valid ? _provSrc.Selection.End - 1 : _provSrc.Length - 1))
         {
             // Done, notify
             UpdateState(AppEvent.Complete);
@@ -496,6 +496,8 @@ public partial class MainForm : Form
                 UpdateState(AppEvent.Rewind);
                 UpdateState(AppEvent.Play);
             }
+
+            _fileName = fn;
         }
         catch (Exception ex)
         {
@@ -513,17 +515,32 @@ public partial class MainForm : Form
     /// </summary>
     /// <param name="clipb">Use clipboard.</param>
     /// <returns>Status.</returns>
-    bool SaveSelAs(bool clipb = false) // TODO1 test both
+    bool SaveSelAs(bool clipb = false)
     {
+        if (_provSrc is null) return false;
+
         bool ok = false;
 
         if (clipb)
         {
             try
             {
-                var data = AudioUtils.ReadAll(wvData);
-                var dataXX = AudioUtils.ReadAll(_provSrc);
-                Clipboard.SetData(DataFormats.WaveAudio, data);
+                _provSrc.Rewind();
+                var wavprov = _provSrc.ToWaveProvider(); // TODO2 test this
+
+                using var stream = new MemoryStream();
+                using (var writer = new WaveFileWriter(new NAudio.Utils.IgnoreDisposeStream(stream), wavprov.WaveFormat))
+                {
+                    byte[] buffer = new byte[4096];
+                    int bytesRead;
+                    while ((bytesRead = wavprov.Read(buffer.AsSpan(0, buffer.Length))) > 0)
+                    {
+                        writer.Write(buffer, 0, bytesRead);
+                    }
+                }
+                stream.Position = 0;
+                Clipboard.SetAudio(stream);
+                ok = true;
             }
             catch (Exception e)
             {
@@ -541,9 +558,10 @@ public partial class MainForm : Form
             {
                 try
                 {
-                    var data = AudioUtils.ReadAll(wvData);
-                    var dataXX = AudioUtils.ReadAll(_provSrc);
-                    WaveFileWriter.CreateWaveFile16(saveDlg.FileName, wvData);
+                    var data = AudioUtils.ReadAll(_provSrc);
+                    _provSrc.Rewind();
+                    WaveFileWriter.CreateWaveFile16(saveDlg.FileName, _provSrc);
+                    ok = true;
                 }
                 catch (Exception e)
                 {

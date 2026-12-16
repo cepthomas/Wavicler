@@ -34,15 +34,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\Libs\AudioLib\AudioLib.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-
-<!--       <Reference Include="Ephemera.AudioLib">
+      <Reference Include="Ephemera.AudioLib">
         <HintPath>lib\Ephemera.AudioLib.dll</HintPath>
       </Reference>
- -->
       <Reference Include="Ephemera.NBagOfTricks">
         <HintPath>lib\Ephemera.NBagOfTricks.dll</HintPath>
       </Reference>

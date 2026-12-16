@@ -45,22 +45,21 @@ public sealed class UserSettings : SettingsCore
     public Color TextColor { get; set; } = Color.DimGray;
 
     [DisplayName("Auto Convert Stereo")]
-    [Description("Automatically convert stereo files to mono otherwise fail.")]
+    [Description("Automatically convert stereo files to mono on opening.")]
     [Browsable(true)]
     public bool AutoConvert { get; set; } = false;
 
     [DisplayName("Selection Mode")]
-    [Description("Default.")]
+    [Description("Default selection mode.")]
     [Browsable(true)]
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public WaveSelectionMode DefaultSelectionMode { get; set; } = WaveSelectionMode.Time;
 
     [DisplayName("Snap")]
-    [Description("Default.")]
+    [Description("Default snap mode.")]
     [Browsable(true)]
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public SnapType DefaultSnap { get; set; } = SnapType.None;
-
 
     [DisplayName("File Log Level")]
     [Description("Log level for file write.")]
@@ -68,14 +67,14 @@ public sealed class UserSettings : SettingsCore
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public LogLevel FileLogLevel { get; set; } = LogLevel.Trace;
 
-    [DisplayName("File Log Level")]
+    [DisplayName("Notif Log Level")]
     [Description("Log level for UI notification.")]
     [Browsable(true)]
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public LogLevel NotifLogLevel { get; set; } = LogLevel.Debug;
 
     [DisplayName("Root Paths")]
-    [Description("Your favorite places.")]
+    [Description("Your favorite places for sample files.")]
     [Browsable(true)]
     [Editor(typeof(StringListEditor), typeof(UITypeEditor))]
     public List<string> RootDirs { get; set; } = [];
@@ -87,7 +86,7 @@ public sealed class UserSettings : SettingsCore
     public List<string> IgnoreDirs { get; set; } = [];
 
     [DisplayName("Single Click Select")]
-    [Description("Generate event with single or double click.")]
+    [Description("Open file with single or double click.")]
     [Browsable(true)]
     public bool SingleClickSelect { get; set; } = false;
 
@@ -98,7 +97,7 @@ public sealed class UserSettings : SettingsCore
     public string WavOutDevice { get; set; } = "Microsoft Sound Mapper";
 
     [DisplayName("Latency")]
-    [Description("What's the hurry?")]
+    [Description("Audio configuration.")]
     [Browsable(true)]
     [Editor(typeof(LatencyTypeEditor), typeof(UITypeEditor))]
     public int Latency { get; set; } = 200;

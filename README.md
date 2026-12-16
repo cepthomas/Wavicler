@@ -1,5 +1,5 @@
 
-# Wavicler  TODO1 update all
+# Wavicler
 
 Tool for manipulating and slicing audio waves. The general idea is to use it to
 chop up pieces of audio into chunks that can be used in a music production DAW. The
@@ -7,70 +7,43 @@ selection can be by sample, time, or beats (based on user supplied BPM). Note th
 everything is referenced by sample index.
 
 Caveats:
-- Everything internal is 32 bit fp 44100Hz.
+- Mono only.
+- Everything internal is set by AudioLibConfig.SampleRate (default 32 bit fp 44.1kHz).
 - Uses int for sample index. This gives us a theoretical maximum clip time of about 1.3 hours.
   In actuality it uses a setting from AudioLib to limit this (default is 10 minutes).
   This gives plenty of time for the purpose of this application.
 
 # UI
 
-## Main
 - Standard file menu.
-- Open an audio file. This is a now a `clip` in a clip editor tab page.
-- Double click the tab to close the clip.
-- If it's a stereo file the user is asked to open as left, right, or mono.
-- Selection play, rewind, loop on/off, auto-start on/off.
-
-## Selection
-- Time mode:
-  - Select two times using ????????????? resolution.
-  - Shows number of samples and time in UI.
-
-- Sample mode:
-  - Select two samples using ????????????? resolution.
-  - Shows number of samples and time in UI.
-
-- Beat mode:
-  - Establish timing by select two samples and identify corresponding number of beats.
-  - Show in waveform.
-  - Subsequent selections are by beat using snap.
+- Open an audio file in a wave display with zoom and scroll
+- If it's a stereo file it is converted to mono
+- Select a region by:
+  - Time
+  - Sample
+  - Beat (requires valid tempo set)
+- Selection play, rewind, loop on/off, auto-start on/off
+- Selection snap TODO2 options)
+- Simple marker with navigation
 
 ## Keys
-- G: Reset gain.
-- H: Reset to initial full view.
-- M: Go to marker.
-- S: Go to selection.
-- F: Snap fine.
-- C: Snap coarse.
-- N: Snap none.
+- G - reset gain
+- H - reset to initial full view
+- M - go to marker
+- S - go to selection
 
 ## Mouse
-- Wheel alone is time shift (x shift).
-- Wheel + ctrl is time zoom (x zoom).
-- Wheel + shift is volume (y zoom).
-- Left dblclick alone sets marker.
-- Left dblclick + ctrl sets selection start.
-- Left dblclick + shift sets selection end/length.
-- Right click opens context menu.
-
-## Context Menu
-- Most of the Keys functions.
-- Set volume to fill or reset.
-- Copy selection to new clip.
-- Close.
+- scroll => X pan
+- ctrl-scroll => zoom
+- shift-scroll => Y gain
+- dblclick-left sets marker
+- ctrl-dblclick-left sets selection start
+- shift-dblclick-left sets selection end/length
+- click-right opens context menu
 
 ## Tools
-- Stereo file split into two wavs.
-- Stereo file combine to mono wav.
-- Resample file to 44100 32bit wav.
-- Edit settings.
-- About.
-
-## Future?
-- Combine multiple clips, incl blank.
-- Edit: cut/copy/paste/insert.
-- Gain envelope.
-- Stretch/fit etc.
-- Detect tempo.
-- Mouse/kbd/context commands user configurable.
-- Snap settings user configurable.
+- split stereo file into two wavs
+- combine stereo file into mono wav
+- resample file to AudioLibConfig.SampleRate
+- edit settings.
+- about.
