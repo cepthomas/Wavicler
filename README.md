@@ -18,13 +18,12 @@ Caveats:
 - Standard file menu.
 - Open an audio file in a wave display with zoom and scroll
 - If it's a stereo file it is converted to mono
-- Select a region by:
+- Select a region (with snap) by:
   - Time
   - Sample
   - Beat (requires valid tempo set)
-- Selection play, rewind, loop on/off, auto-start on/off
-- Selection snap
-- Simple marker with navigation
+- Play, rewind, loop on/off, auto-start on/off
+- Simple marker
 - [Wave Viewer](https://github.com/cepthomas/AudioLib#waveviewer)
 
 ## Tools

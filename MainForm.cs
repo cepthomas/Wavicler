@@ -138,7 +138,6 @@ public partial class MainForm : Form
         cmbSelMode.SelectedIndexChanged += CmbSelMode_SelectedIndexChanged;
         cmbSelMode.SelectedItem = _settings.DefaultSelectionMode;
 
-        // Snap.TODO1 inadequate - need to allow user to pick explicit.
         cmbSnap.Items.Add(SnapType.None);
         cmbSnap.Items.Add(SnapType.Coarse);
         cmbSnap.Items.Add(SnapType.Fine);
@@ -160,7 +159,7 @@ public partial class MainForm : Form
         // File handling.
         OpenMenuItem.Click += (_, __) => Open_Click();
         SaveSelAsMenuItem.Click += (_, __) => SaveSelAs();
-        CopySelectionMenuItem.Click += (_, __) => SaveSelAs(true);
+        CopySelectionMenuItem.Click += (_, __) => SaveSelAs(true); // TODO1 paste from clip?
         MenuStrip.MenuActivate += (_, __) => UpdateUi();
         FileMenuItem.DropDownOpening += File_DropDownOpening;
 
