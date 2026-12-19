@@ -3,7 +3,7 @@
 
 Tool for manipulating and slicing audio waves. The general idea is to use it to
 chop up pieces of audio into chunks that can be used in a music production DAW. The
-selection can be by sample, time, or beats (based on user supplied BPM). Note that internally
+selection can be by sample, time, or beats (based on user supplied Tempo). Note that internally
 everything is referenced by sample index.
 
 Caveats:

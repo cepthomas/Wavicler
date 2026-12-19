@@ -114,7 +114,7 @@ public sealed class UserSettings : SettingsCore
     public double Volume { get; set; } = AudioLibConfig.MaxVolume / 2;
 
     [Browsable(false)]
-    public double BPM { get; set; } = 100.0;
+    public double Tempo { get; set; } = 100.0;
 
     [Browsable(false)]
     public int SplitterPosition { get; set; } = 30;

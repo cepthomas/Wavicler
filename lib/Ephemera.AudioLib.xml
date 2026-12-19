@@ -47,6 +47,54 @@
             <param name="verbose"></param>
             <returns></returns>
         </member>
+        <member name="T:Ephemera.AudioLib.AudioLibConfig">
+            <summary>Library options. Client can adjust, carefully. TODO serialize, user edit.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.AudioFileTypes">
+            <summary>Supported types. Standard windows file type format.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.SampleRate">
+            <summary>Everything internal.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.MaxVolume">
+            <summary>NAudio doesn't publish this for their API.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.MaxGain">
+            <summary>Maximum gain.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.TimestampFormat">
+            <summary>Standard formatting.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.MaxClipMinutes">
+            <summary>Max clip size in minutes. Has a direct effect on memory usage.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.ReadBuffSize">
+            <summary>Stream buffer size. Readonly.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.VolumeResolution">
+            <summary>Resolution of UI. Readonly.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.MaxSamples">
+            <summary>Max clip size in samples. Has a direct effect on memory usage. Readonly.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.SnapTimeCoarse">
+            <summary>Snap for time converter. 1.0 sec</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.SnapTimeFine">
+            <summary>Snap for time converter. 0.1 sec</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.SnapBarCoarse">
+            <summary>Snap for bar converter. BEATS_PER_BAR * SUBDIVS_PER_BEAT = 4 * 8.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.SnapBarFine">
+            <summary>Snap for bar converter. SUBDIVS_PER_BEAT = 8.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.SnapSampleCoarse">
+            <summary>Snap for sample converter. Number of samples.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.AudioLibConfig.SnapSampleFine">
+            <summary>Snap for sample converter. Number of samples.</summary>
+        </member>
         <member name="M:Ephemera.AudioLib.AudioUtils.ReadAll(NAudio.Wave.ISampleProvider)">
             <summary>
             Make in-memory buffer from the provider contents. Mono only.
@@ -101,15 +149,27 @@
             <returns>True if converted.</returns>
         </member>
         <member name="T:Ephemera.AudioLib.BarTranslator">
-            <summary>Translator for music time. 0-based - not traditional 1-based.</summary>
+            <summary>
+            Translator for music time. 0-based - not traditional 1-based (TODOharm support?).
+            Format is bar.beat.subbeat - e.g., 1.1.1 or 4.3.2.
+            </summary>
         </member>
-        <member name="P:Ephemera.AudioLib.BarTranslator.BPM">
-            <inheritdoc />
+        <member name="F:Ephemera.AudioLib.BarTranslator._samplesPerSubbeat">
+            <summary>Determined by Tempo.</summary>
         </member>
-        <member name="T:Ephemera.AudioLib.BarTranslator.BarDesc">
-            <summary>Convenience container for internal use.</summary>
+        <member name="F:Ephemera.AudioLib.BarTranslator.MAX_BARS">
+            <summary>Arbitrary limit.</summary>
         </member>
-        <member name="M:Ephemera.AudioLib.BarTranslator.Snap(System.Int32,Ephemera.AudioLib.SnapType)">
+        <member name="F:Ephemera.AudioLib.BarTranslator.SUBBEATS_PER_BEAT">
+            <summary>Midi resolution. Oddly, this matches MidiLib.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.BarTranslator.BEATS_PER_BAR">
+            <summary>Standard 4/4 time.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.BarTranslator.SUBBEATS_PER_BAR">
+            <summary>Convenience.</summary>
+        </member>
+        <member name="P:Ephemera.AudioLib.BarTranslator.Tempo">
             <inheritdoc />
         </member>
         <member name="M:Ephemera.AudioLib.BarTranslator.Parse(System.String)">
@@ -118,39 +178,14 @@
         <member name="M:Ephemera.AudioLib.BarTranslator.Format(System.Int32)">
             <inheritdoc />
         </member>
-        <member name="M:Ephemera.AudioLib.BarTranslator.TextToSubdiv(System.String)">
-            <summary>
-            
-            </summary>
-            <param name="input"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Ephemera.AudioLib.BarTranslator.SubdivToSample(System.Int32)">
-            <summary>
-            
-            </summary>
-            <param name="subdiv"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Ephemera.AudioLib.BarTranslator.SampleToSubdiv(System.Int32)">
-            <summary>
-            
-            </summary>
-            <param name="sample"></param>
-            <returns></returns>
+        <member name="M:Ephemera.AudioLib.BarTranslator.Snap(System.Int32,Ephemera.AudioLib.SnapType)">
+            <inheritdoc />
         </member>
         <member name="M:Ephemera.AudioLib.BarTranslator.SampleToBar(System.Int32)">
             <summary>
             
             </summary>
             <param name="sample"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Ephemera.AudioLib.BarTranslator.ParseBar(System.String)">
-            <summary>
-            Parser.
-            </summary>
-            <param name="input"></param>
             <returns></returns>
         </member>
         <member name="T:Ephemera.AudioLib.ChannelState">
@@ -324,6 +359,9 @@
         <member name="T:Ephemera.AudioLib.ClipSelection">
             <summary>Convenience for managing clip selection range ops.</summary>
         </member>
+        <member name="F:Ephemera.AudioLib.ClipSelection.MIN_SEL">
+            <summary>Arbitrary visible gap.</summary>
+        </member>
         <member name="M:Ephemera.AudioLib.ClipSelection.#ctor(System.Int32)">
             <summary>Normal constructor.</summary>
             <param name="maxLen">Range of possible values. 0  creates a default/invalid object.</param>
@@ -373,58 +411,6 @@
         <member name="M:Ephemera.AudioLib.AudioLibException.#ctor(System.String)">
             <summary>Library error.</summary>
         </member>
-        <member name="T:Ephemera.AudioLib.AudioLibConfig">
-            <summary>Library options. Client can adjust, carefully.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioLibConfig.AudioFileTypes">
-            <summary>Supported types. Standard windows file type format.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioLibConfig.SampleRate">
-            <summary>Everything internal.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioLibConfig.MaxVolume">
-            <summary>NAudio doesn't publish this for their API.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioLibConfig.MaxGain">
-            <summary>Maximum gain.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioLibConfig.TimestampFormat">
-            <summary>Standard formatting.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioLibConfig.MaxClipMinutes">
-            <summary>Max clip size in minutes. Has a direct effect on memory usage.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioLibConfig.ReadBuffSize">
-            <summary>Stream buffer size. Readonly.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioLibConfig.VolumeResolution">
-            <summary>Resolution of UI. Readonly.</summary>
-        </member>
-        <member name="P:Ephemera.AudioLib.AudioLibConfig.MaxSamples">
-            <summary>Max clip size in samples. Has a direct effect on memory usage. Readonly.</summary>
-        </member>
-        <member name="T:Ephemera.AudioLib.ITranslator">
-            <summary>Abstraction based on selection mode. Does text parsing, formatting, snap.</summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.ITranslator.Snap(System.Int32,Ephemera.AudioLib.SnapType)">
-            <summary>Snap to neighbor.</summary>
-            <param name="sample">Test sample.</param>
-            <param name="snap">How tight.</param>
-            <returns>Snapped sample.</returns>
-        </member>
-        <member name="M:Ephemera.AudioLib.ITranslator.Parse(System.String)">
-            <summary>Parse text.</summary>
-            <param name="input">The text.</param>
-            <returns>Corresponding sample.</returns>
-        </member>
-        <member name="P:Ephemera.AudioLib.ITranslator.BPM">
-            <summary>Set tempo. Only used for Bar mode.</summary>
-        </member>
-        <member name="M:Ephemera.AudioLib.ITranslator.Format(System.Int32)">
-            <summary>Make a readable string.</summary>
-            <param name="sample">Which sample.</param>
-            <returns>The string.</returns>
-        </member>
         <member name="T:Ephemera.AudioLib.Translator">
             <summary>Helper.</summary>
         </member>
@@ -432,6 +418,28 @@
             <summary>Make me a translator.</summary>
             <param name="mode">Which flavor.</param>
             <returns>New translator.</returns>
+        </member>
+        <member name="T:Ephemera.AudioLib.ITranslator">
+            <summary>Abstraction based on selection mode. Does text parsing, formatting, snap.</summary>
+        </member>
+        <member name="M:Ephemera.AudioLib.ITranslator.Parse(System.String)">
+            <summary>Parse formatted text.</summary>
+            <param name="input">The text.</param>
+            <returns>Corresponding sample or -1 if invalid.</returns>
+        </member>
+        <member name="M:Ephemera.AudioLib.ITranslator.Format(System.Int32)">
+            <summary>Make a readable string.</summary>
+            <param name="sample">Which sample.</param>
+            <returns>The string or error string if invalid.</returns>
+        </member>
+        <member name="M:Ephemera.AudioLib.ITranslator.Snap(System.Int32,Ephemera.AudioLib.SnapType)">
+            <summary>Snap to neighbor.</summary>
+            <param name="sample">Test sample.</param>
+            <param name="snap">How tight.</param>
+            <returns>Snapped sample.</returns>
+        </member>
+        <member name="P:Ephemera.AudioLib.ITranslator.Tempo">
+            <summary>Set tempo in BPM. TODO1 Fix this clunk.</summary>
         </member>
         <member name="T:Ephemera.AudioLib.NullSampleProvider">
             <summary>
@@ -447,16 +455,16 @@
         <member name="T:Ephemera.AudioLib.SampleTranslator">
             <summary>Translator for samples.</summary>
         </member>
-        <member name="P:Ephemera.AudioLib.SampleTranslator.BPM">
-            <inheritdoc />
-        </member>
-        <member name="M:Ephemera.AudioLib.SampleTranslator.Snap(System.Int32,Ephemera.AudioLib.SnapType)">
+        <member name="P:Ephemera.AudioLib.SampleTranslator.Tempo">
             <inheritdoc />
         </member>
         <member name="M:Ephemera.AudioLib.SampleTranslator.Parse(System.String)">
             <inheritdoc />
         </member>
         <member name="M:Ephemera.AudioLib.SampleTranslator.Format(System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Ephemera.AudioLib.SampleTranslator.Snap(System.Int32,Ephemera.AudioLib.SnapType)">
             <inheritdoc />
         </member>
         <member name="T:Ephemera.AudioLib.SwappableSampleProvider">
@@ -593,15 +601,18 @@
             <param name="sampleMax"></param>
         </member>
         <member name="T:Ephemera.AudioLib.TimeTranslator">
-            <summary>Translator for audio time.</summary>
+            <summary>
+            Translator for audio time.
+            Format is minutes:seconds.milliseconds. Colon may also be a period.
+            </summary>
         </member>
-        <member name="P:Ephemera.AudioLib.TimeTranslator.BPM">
-            <inheritdoc />
+        <member name="F:Ephemera.AudioLib.TimeTranslator.MPS">
+            <summary>Msec per second.</summary>
         </member>
-        <member name="T:Ephemera.AudioLib.TimeTranslator.TimeDesc">
-            <summary>Convenience container for internal use.</summary>
+        <member name="F:Ephemera.AudioLib.TimeTranslator.SPM">
+            <summary>Seconds per minute.</summary>
         </member>
-        <member name="M:Ephemera.AudioLib.TimeTranslator.Snap(System.Int32,Ephemera.AudioLib.SnapType)">
+        <member name="P:Ephemera.AudioLib.TimeTranslator.Tempo">
             <inheritdoc />
         </member>
         <member name="M:Ephemera.AudioLib.TimeTranslator.Parse(System.String)">
@@ -610,39 +621,21 @@
         <member name="M:Ephemera.AudioLib.TimeTranslator.Format(System.Int32)">
             <inheritdoc />
         </member>
+        <member name="M:Ephemera.AudioLib.TimeTranslator.Snap(System.Int32,Ephemera.AudioLib.SnapType)">
+            <inheritdoc />
+        </member>
         <member name="M:Ephemera.AudioLib.TimeTranslator.MsecToSample(System.Double)">
             <summary>
-            
+            Convert.
             </summary>
             <param name="msec"></param>
             <returns></returns>
         </member>
         <member name="M:Ephemera.AudioLib.TimeTranslator.SampleToMsec(System.Int32)">
             <summary>
-            
+            Convert.
             </summary>
             <param name="sample"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Ephemera.AudioLib.TimeTranslator.SampleToTime(System.Int32)">
-            <summary>
-            
-            </summary>
-            <param name="sample"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Ephemera.AudioLib.TimeTranslator.ParseMsec(System.String)">
-            <summary>
-            
-            </summary>
-            <param name="input"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Ephemera.AudioLib.TimeTranslator.ParseTime(System.String)">
-            <summary>
-            Parser.
-            </summary>
-            <param name="input"></param>
             <returns></returns>
         </member>
         <member name="T:Ephemera.AudioLib.WaveOutputDeviceTypeEditor">
@@ -652,7 +645,7 @@
             <summary>Select one from available values.</summary>
         </member>
         <member name="T:Ephemera.AudioLib.WaveViewer">
-            <summary>Simple mono wave display.</summary>
+            <summary>Simple mono wave display. </summary>
         </member>
         <member name="F:Ephemera.AudioLib.WaveViewer._format">
             <summary>For drawing text.</summary>
@@ -681,9 +674,6 @@
         <member name="F:Ephemera.AudioLib.WaveViewer._translator">
             <summary>Viewing flavor.</summary>
         </member>
-        <member name="F:Ephemera.AudioLib.WaveViewer._sampleIndex">
-            <summary>Where we are in the Read().</summary>
-        </member>
         <member name="F:Ephemera.AudioLib.WaveViewer._textBrush">
             <summary>For drawing text.</summary>
         </member>
@@ -704,6 +694,15 @@
         </member>
         <member name="F:Ephemera.AudioLib.WaveViewer.components">
             <summary>Designer.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer.GAIN_INCREMENT">
+            <summary>Y gain adjustment multiplier.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer.ZOOM_INCREMENT">
+            <summary>X zoom adjustment multiplier. Pixel.</summary>
+        </member>
+        <member name="F:Ephemera.AudioLib.WaveViewer.PAN_INCREMENT_PIXELS">
+            <summary>Number of pixels to X pan. Pixel.</summary>
         </member>
         <member name="P:Ephemera.AudioLib.WaveViewer.SelectionMode">
             <summary>How to select.</summary>
@@ -745,7 +744,7 @@
         </member>
         <member name="M:Ephemera.AudioLib.WaveViewer.Init(NAudio.Wave.ISampleProvider)">
             <summary>
-            Read everything from data source.
+            Read everything from data source. TODO or do it on demand - ISampleProvider?
               - Client must do this before setting selection.
               - Leaves position at end so client must reset it.
             </summary>

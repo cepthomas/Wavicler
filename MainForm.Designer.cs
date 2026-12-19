@@ -22,6 +22,7 @@
             RecentMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             SaveSelAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            CopySelectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             ToolsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             ResampleMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             SplitStereoMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -41,7 +42,7 @@
             btnRewind = new System.Windows.Forms.ToolStripButton();
             toolStripSeparator11 = new System.Windows.Forms.ToolStripSeparator();
             toolStripLabel1 = new System.Windows.Forms.ToolStripLabel();
-            txtBPM = new System.Windows.Forms.ToolStripTextBox();
+            txtTempo = new System.Windows.Forms.ToolStripTextBox();
             toolStripSeparator12 = new System.Windows.Forms.ToolStripSeparator();
             toolStripLabel2 = new System.Windows.Forms.ToolStripLabel();
             cmbSelMode = new System.Windows.Forms.ToolStripComboBox();
@@ -57,7 +58,7 @@
             tvInfo = new Ephemera.NBagOfUis.TextViewer();
             timer = new System.Windows.Forms.Timer(components);
             wvData = new Ephemera.AudioLib.WaveViewer();
-            CopySelectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            PasteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             MenuStrip.SuspendLayout();
             ToolStrip.SuspendLayout();
             statusStrip.SuspendLayout();
@@ -76,7 +77,7 @@
             // 
             // FileMenuItem
             // 
-            FileMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { OpenMenuItem, RecentMenuItem, toolStripSeparator3, SaveSelAsMenuItem, CopySelectionMenuItem });
+            FileMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { OpenMenuItem, RecentMenuItem, toolStripSeparator3, SaveSelAsMenuItem, CopySelectionMenuItem, PasteMenuItem });
             FileMenuItem.Name = "FileMenuItem";
             FileMenuItem.Size = new System.Drawing.Size(46, 24);
             FileMenuItem.Text = "File";
@@ -105,6 +106,13 @@
             SaveSelAsMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.S;
             SaveSelAsMenuItem.Size = new System.Drawing.Size(298, 26);
             SaveSelAsMenuItem.Text = "Save Selection As";
+            // 
+            // CopySelectionMenuItem
+            // 
+            CopySelectionMenuItem.Name = "CopySelectionMenuItem";
+            CopySelectionMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.C;
+            CopySelectionMenuItem.Size = new System.Drawing.Size(298, 26);
+            CopySelectionMenuItem.Text = "Copy Selection";
             // 
             // ToolsMenuItem
             // 
@@ -151,7 +159,7 @@
             // ToolStrip
             // 
             ToolStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
-            ToolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { btnAutoplay, toolStripSeparator5, btnLoop, toolStripSeparator6, sldVolume, toolStripSeparator7, btnPlay, toolStripSeparator9, btnRewind, toolStripSeparator11, toolStripLabel1, txtBPM, toolStripSeparator12, toolStripLabel2, cmbSelMode, toolStripSeparator4, toolStripLabel3, cmbSnap, toolStripSeparator10 });
+            ToolStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { btnAutoplay, toolStripSeparator5, btnLoop, toolStripSeparator6, sldVolume, toolStripSeparator7, btnPlay, toolStripSeparator9, btnRewind, toolStripSeparator11, toolStripLabel1, txtTempo, toolStripSeparator12, toolStripLabel2, cmbSelMode, toolStripSeparator4, toolStripLabel3, cmbSnap, toolStripSeparator10 });
             ToolStrip.Location = new System.Drawing.Point(0, 28);
             ToolStrip.Name = "ToolStrip";
             ToolStrip.Size = new System.Drawing.Size(1242, 43);
@@ -252,15 +260,15 @@
             // toolStripLabel1
             // 
             toolStripLabel1.Name = "toolStripLabel1";
-            toolStripLabel1.Size = new System.Drawing.Size(42, 40);
-            toolStripLabel1.Text = "BPM:";
+            toolStripLabel1.Size = new System.Drawing.Size(58, 40);
+            toolStripLabel1.Text = "Tempo:";
             // 
-            // txtBPM
+            // txtTempo
             // 
-            txtBPM.AutoSize = false;
-            txtBPM.Name = "txtBPM";
-            txtBPM.Size = new System.Drawing.Size(70, 43);
-            txtBPM.ToolTipText = "BPM for beat mode";
+            txtTempo.AutoSize = false;
+            txtTempo.Name = "txtTempo";
+            txtTempo.Size = new System.Drawing.Size(70, 43);
+            txtTempo.ToolTipText = "Tempo for beat mode";
             // 
             // toolStripSeparator12
             // 
@@ -362,12 +370,12 @@
             wvData.Size = new System.Drawing.Size(789, 323);
             wvData.TabIndex = 94;
             // 
-            // CopySelectionMenuItem
+            // PasteMenuItem
             // 
-            CopySelectionMenuItem.Name = "CopySelectionMenuItem";
-            CopySelectionMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.C;
-            CopySelectionMenuItem.Size = new System.Drawing.Size(298, 26);
-            CopySelectionMenuItem.Text = "Copy Selection";
+            PasteMenuItem.Name = "PasteMenuItem";
+            PasteMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.V;
+            PasteMenuItem.Size = new System.Drawing.Size(298, 26);
+            PasteMenuItem.Text = "Paste";
             // 
             // MainForm
             // 
@@ -432,7 +440,7 @@
         private System.Windows.Forms.ToolStripLabel toolStripLabel1;
         private System.Windows.Forms.ToolStripLabel toolStripLabel2;
 
-        private System.Windows.Forms.ToolStripTextBox txtBPM;
+        private System.Windows.Forms.ToolStripTextBox txtTempo;
         private System.Windows.Forms.ToolStripButton btnPlay;
         private System.Windows.Forms.ToolStripComboBox cmbSelMode;
         private System.Windows.Forms.ToolStripButton btnAutoplay;
@@ -445,5 +453,6 @@
         private Ephemera.AudioLib.TimeBar timeBar;
         private Ephemera.AudioLib.WaveViewer wvData;
         private System.Windows.Forms.ToolStripMenuItem CopySelectionMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem PasteMenuItem;
     }
 }

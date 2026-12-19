@@ -84,11 +84,11 @@ public partial class MainForm : Form
         // Create output device.
         try
         {
-            _dev = AudioUtils.OpenDevice(_settings.WavOutDevice);
+            _dev = AudioUtils.OpenDevice(_settings.WavOutDevice); // throws if invalid
 
             // Good to go. Init wasapi. https://naudio.github.io/NAudio/docs/WasapiPlayer.html
             _player = new WasapiPlayerBuilder()
-                .WithDevice(_dev)               // default: system default render device
+                .WithDevice(_dev!)               // default: system default render device
                 .WithLatency(_settings.Latency) // default: 200ms
                 .WithRawMode()                  // bypass system audio enhancements
                 .Build();
@@ -121,9 +121,9 @@ public partial class MainForm : Form
         sldVolume.Value = _settings.Volume;
         sldVolume.ValueChanged += (_, __) => _player.Volume = (float)sldVolume.Value;
 
-        txtBPM.Text = _settings.BPM.ToString();
-        txtBPM.KeyPress += (sender, e) => TestForNumber_KeyPress(sender!, e);
-        txtBPM.LostFocus += (_, __) => _settings.BPM = double.Parse(txtBPM.Text);
+        txtTempo.Text = _settings.Tempo.ToString();
+        txtTempo.KeyPress += (sender, e) => TestForNumber_KeyPress(sender!, e);
+        txtTempo.LostFocus += (_, __) => _settings.Tempo = double.Parse(txtTempo.Text);
 
         // FilTree settings. Collections are ref-bound and don't need updating.
         ftree.RootDirs = _settings.RootDirs;
@@ -159,7 +159,8 @@ public partial class MainForm : Form
         // File handling.
         OpenMenuItem.Click += (_, __) => Open_Click();
         SaveSelAsMenuItem.Click += (_, __) => SaveSelAs();
-        CopySelectionMenuItem.Click += (_, __) => SaveSelAs(true); // TODO1 paste from clip?
+        CopySelectionMenuItem.Click += (_, __) => SaveSelAs(true);
+        PasteMenuItem.Click += (_, __) => Paste();
         MenuStrip.MenuActivate += (_, __) => UpdateUi();
         FileMenuItem.DropDownOpening += File_DropDownOpening;
 
@@ -525,10 +526,10 @@ public partial class MainForm : Form
             try
             {
                 _provSrc.Rewind();
-                var wavprov = _provSrc.ToWaveProvider(); // TODO1 test this
+                var wavprov = _provSrc.ToWaveProvider();
 
                 using var stream = new MemoryStream();
-                using (var writer = new WaveFileWriter(new NAudio.Utils.IgnoreDisposeStream(stream), wavprov.WaveFormat))
+                using (var writer = new WaveFileWriter(stream, wavprov.WaveFormat))
                 {
                     byte[] buffer = new byte[4096];
                     int bytesRead;
@@ -539,6 +540,7 @@ public partial class MainForm : Form
                 }
                 stream.Position = 0;
                 Clipboard.SetAudio(stream);
+
                 ok = true;
             }
             catch (Exception e)
@@ -572,6 +574,16 @@ public partial class MainForm : Form
         UpdateUi();
 
         return ok;
+    }
+
+    /// <summary>
+    /// TODO1 paste from clipboard.
+    /// </summary>
+    /// <returns></returns>
+    bool Paste()
+    {
+
+        return true;
     }
     #endregion
 
